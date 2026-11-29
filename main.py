@@ -1,10 +1,10 @@
 import discord
 from discord.ext import commands, tasks
-import os, random, io, json, aiohttp, re
+import os, random, io, json, aiohttp
 from datetime import datetime, timedelta
 from PIL import Image, ImageDraw, ImageFont
 TOKEN=os.getenv("DISCORD_TOKEN")
-IDS={"welcome":1576374365602316428,"goodbye":1576397641586180189,"verifikasi":1576391994849231009,"role":1576392129809227876,"pricelist":1576393187923071187,"ticket":1576393280751407245,"logs":1576401643644133447,"sultan":1576393755638890547,"reputation":1576400985868337255,"vouch":1576401040511737866,"control":1576373795147751487,"rules":1576373795147751484,"pamer_ava":1576398755815620619,"settings":1576373795147751487}
+IDS={"welcome":1576374365602316428,"goodbye":1576397641586180189,"verifikasi":1576391994849231009,"role":1576392129809227876,"pricelist":1576393187923071187,"ticket":1576393280751407245,"logs":1576401643644133447,"sultan":1576393755638890547,"reputation":1576400985868337255,"vouch":1576401040511737866,"control":1576373795147751487,"rules":1576373795147751484,"pamer_ava":1576398755815620619,"settings":1576373795147751487,"cek_ava":1576398755815620619}
 BASE="https://raw.githubusercontent.com/MZKIX-BOT/MZKIX-Mipi-Zona-Kreatif-Indonesia-Xperience/main"
 BANNER_MAIN=f"{BASE}/54eb829f-6794-d247-0fa5-f0c2de4be979.jpeg"
 BANNER_PRICELIST=f"{BASE}/08d9166f-779e-b071-23fb-3017b01708d0.jpeg"
@@ -18,21 +18,14 @@ def parse_emoji(s, fallback="💎"):
     s=str(s).strip()
     if not s: return fallback
     try:
-        if s.startswith("<") and s.endswith(">") and ":" in s:
-            return discord.PartialEmoji.from_str(s)
+        if s.startswith("<") and s.endswith(">") and ":" in s: return discord.PartialEmoji.from_str(s)
         return s
     except: return fallback
-def is_staff(m):
-    return m.guild_permissions.administrator or m.guild_permissions.manage_messages
-DEFAULT_SETTINGS={"welcome_on":True,"goodbye_on":True,"ticket_on":True,"verif_on":True,"role_on":True,"pricelist_on":True,"vouch_on":True,"testi_on":True,"sultan_on":True,"pamer_ava_on":True,"vouch_react":True,"pamer_ava_react":True,"maintenance":False,"maintenance_msg":"Bot lagi maintenance, coba lagi nanti ya!","bot_name":"MZKIX • Mipi Zone Kreatif Indonesia • Xperience","bot_status":"MZKIX • Aman • Cepat • Terpercaya","bot_footer":"MZKIX • Aman • Cepat • Terpercaya","bot_color":"0x2B1A4D","bot_color_pricelist":"0xFFD700","bot_color_ticket":"0x00AAFF","bot_color_welcome":"0x2B1A4D","bot_color_vouch":"0x2B1A4D","bot_prefix":"!","banner_main":BANNER_MAIN,"banner_pricelist":BANNER_PRICELIST,"banner_robux":BANNER_MAIN,"banner_jasa":BANNER_MAIN,"banner_ticket":BANNER_MAIN,"banner_welcome":BANNER_MAIN,"qris":QRIS_MZKIX,"welcome_file":WELCOME_FILE,"goodbye_file":GOODBYE_FILE,"ch_welcome":IDS["welcome"],"ch_goodbye":IDS["goodbye"],"ch_verifikasi":IDS["verifikasi"],"ch_role":IDS["role"],"ch_pricelist":IDS["pricelist"],"ch_ticket":IDS["ticket"],"ch_logs":IDS["logs"],"ch_sultan":IDS["sultan"],"ch_reputation":IDS["reputation"],"ch_vouch":IDS["vouch"],"ch_control":IDS["control"],"ch_rules":IDS["rules"],"ch_pamer_ava":IDS["pamer_ava"],"ch_settings":IDS["settings"],"welcome_title":"SELAMAT DATANG DI MZKIX","welcome_hello":"HALO, SELAMAT DATANG!","welcome_desc":"Selamat datang di MZKIX! Tempat nya beli ROBUX murah, aman, cepat & terpercaya!","welcome_footer":"MZKIX • Kamu member ke-{count} • Aman • Cepat • Terpercaya","goodbye_title":"SAMPAI JUMPA!","goodbye_desc":"Terima kasih sudah mampir! Pintu MZKIX selalu terbuka buat kamu balik lagi!","verif_title":"VERIFIKASI MZKIX","verif_desc":"Untuk bisa lihat semua channel & order, kamu harus verifikasi dulu!","verif_role_name":"Member","role_title":"AMBIL ROLE MZKIX","role_desc":"Pilih Role Sesuai Kebutuhan Kamu!","ticket_title":"OPEN TICKET • MZKIX","ticket_desc":"Mau Order? Gampang Banget!","ticket_format":"Produk: | Nominal: | Metode Bayar:","ticket_welcome":"Terima kasih sudah buka ticket di MZKIX!","pamer_title":"PAMER AVA ROBLOX • MZKIX","pamer_desc":"Pamerin Avatar Roblox Terkeren Lu!","pamer_rules":"Boleh pamer ava apa aja | No spam","vouch_title":"Vouch MZKIX","testi_title":"PESANAN SELESAI","sultan_title":"TOP SULTAN MZKIX","welcome_card_text":"WELCOME","goodbye_card_text":"GOODBYE","welcome_card_color":"255,45,45","auto_delete_ticket":5,"sultan_msg_id":0,
-"emoji_welcome":"👋","emoji_goodbye":"👋","emoji_verif":"✅","emoji_role":"🎭","emoji_pricelist":"🛒","emoji_ticket":"🎫","emoji_logs":"📋","emoji_sultan":"👑","emoji_reputation":"⭐","emoji_vouch":"🧾","emoji_pamer_ava":"✨","emoji_settings":"⚙️","emoji_control":"🎛️","emoji_tutup":"🔒","emoji_klaim":"🛡️","emoji_done":"✅","emoji_buka_ticket":"🎫","emoji_pamer_btn":"✨","emoji_verif_btn":"✅","emoji_pricelist_btn":"🛒",
-"panel_titles":{"welcome":"SELAMAT DATANG DI MZKIX","goodbye":"SAMPAI JUMPA!","verifikasi":"VERIFIKASI MZKIX","role":"AMBIL ROLE MZKIX","pricelist":"PRICELIST MZKIX","ticket":"OPEN TICKET • MZKIX","logs":"TICKET LOGS","sultan":"TOP SULTAN MZKIX","reputation":"REPUTATION MZKIX","vouch":"VOUCH MZKIX","pamer_ava":"PAMER AVA ROBLOX • MZKIX","settings":"SETTING BOT MZKIX"},
-"panel_descs":{"welcome":"Selamat datang di MZKIX!","goodbye":"Sampai jumpa lagi!","verifikasi":"Klik untuk verifikasi","role":"Pilih role kamu","pricelist":"Pilih kategori di dropdown bawah!","ticket":"Klik Buka Ticket di bawah, isi formulir nya!","logs":"Log ticket otomatis","sultan":"Leaderboard pelanggan terbaik","reputation":"Bukti transaksi","vouch":"Review buyer","pamer_ava":"Pamer avatar Roblox kamu!","settings":"Setting bot modern"},
-"pricelist_items":[{"key":"robux","label":"Robux Visend & Vilog","emoji":"💎","items":[{"name":"Visend 100 R$","price":15000},{"name":"Visend 500 R$","price":70000},{"name":"Visend 1000 R$","price":135000},{"name":"Vilog 100 R$","price":13000},{"name":"Vilog 500 R$","price":60000},{"name":"Vilog 1000 R$","price":115000}]},{"key":"plus","label":"Roblox Plus","emoji":"👑","items":[{"name":"1 Bulan","price":25000},{"name":"3 Bulan","price":65000}]},{"key":"akun","label":"Akun Roblox","emoji":"👾","items":[{"name":"Akun Polosan","price":10000}]},{"key":"bot","label":"Jasa Buat Bot","emoji":"🤖","items":[{"name":"Bot Simple","price":30000},{"name":"Bot Full Fitur","price":100000}]},{"key":"server","label":"Jasa Server DC","emoji":"🖥️","items":[{"name":"Setup Basic","price":25000},{"name":"Setup Full","price":75000},{"name":"Perbaiki Server","price":20000}]},{"key":"coding","label":"Jasa Coding","emoji":"💻","items":[{"name":"Fix Error Kecil","price":15000}]},{"key":"desain","label":"Jasa Desain","emoji":"🎨","items":[{"name":"Logo Simple","price":15000},{"name":"Banner Server","price":25000},{"name":"Paket Branding","price":50000}]},{"key":"hosting","label":"Hosting Bot","emoji":"☁️","items":[{"name":"1 Bulan","price":30000},{"name":"3 Bulan","price":80000}]},{"key":"rekber","label":"Rekber / Rekbar","emoji":"📦","items":[{"name":"Fee Rekber","price":5000}]}]}
+def is_staff(m): return m.guild_permissions.administrator or m.guild_permissions.manage_messages
+DEFAULT_SETTINGS={"welcome_on":True,"goodbye_on":True,"ticket_on":True,"verif_on":True,"role_on":True,"pricelist_on":True,"vouch_on":True,"testi_on":True,"sultan_on":True,"pamer_ava_on":True,"vouch_react":True,"pamer_ava_react":True,"maintenance":False,"maintenance_msg":"Bot lagi maintenance, coba lagi nanti ya!","bot_name":"MZKIX • Mipi Zone Kreatif Indonesia • Xperience","bot_status":"MZKIX • Aman • Cepat • Terpercaya","bot_footer":"MZKIX • Aman • Cepat • Terpercaya","bot_color":"0x2B1A4D","bot_color_pricelist":"0xFFD700","bot_color_ticket":"0x00AAFF","bot_color_welcome":"0x2B1A4D","bot_color_vouch":"0x2B1A4D","bot_prefix":"!","banner_main":BANNER_MAIN,"banner_pricelist":BANNER_PRICELIST,"banner_robux":BANNER_MAIN,"banner_jasa":BANNER_MAIN,"banner_ticket":BANNER_MAIN,"banner_welcome":BANNER_MAIN,"qris":QRIS_MZKIX,"welcome_file":WELCOME_FILE,"goodbye_file":GOODBYE_FILE,"ch_welcome":IDS["welcome"],"ch_goodbye":IDS["goodbye"],"ch_verifikasi":IDS["verifikasi"],"ch_role":IDS["role"],"ch_pricelist":IDS["pricelist"],"ch_ticket":IDS["ticket"],"ch_logs":IDS["logs"],"ch_sultan":IDS["sultan"],"ch_reputation":IDS["reputation"],"ch_vouch":IDS["vouch"],"ch_control":IDS["control"],"ch_rules":IDS["rules"],"ch_pamer_ava":IDS["pamer_ava"],"ch_settings":IDS["settings"],"ch_cek_ava":IDS["cek_ava"],"cek_ava_msg_id":0,"pamer_ava_msg_id":0,"welcome_title":"SELAMAT DATANG DI MZKIX","welcome_hello":"HALO, SELAMAT DATANG!","welcome_desc":"Selamat datang di MZKIX! Tempat nya beli ROBUX murah, aman, cepat & terpercaya!","welcome_footer":"MZKIX • Kamu member ke-{count} • Aman • Cepat • Terpercaya","goodbye_title":"SAMPAI JUMPA!","goodbye_desc":"Terima kasih sudah mampir! Pintu MZKIX selalu terbuka buat kamu balik lagi!","verif_title":"VERIFIKASI MZKIX","verif_desc":"Untuk bisa lihat semua channel & order, kamu harus verifikasi dulu!","verif_role_name":"Member","role_title":"AMBIL ROLE MZKIX","role_desc":"Pilih Role Sesuai Kebutuhan Kamu!","ticket_title":"OPEN TICKET • MZKIX","ticket_desc":"Mau Order? Gampang Banget!","ticket_format":"Produk: | Nominal: | Metode Bayar:","ticket_welcome":"Terima kasih sudah buka ticket di MZKIX!","pamer_title":"PAMER AVA ROBLOX • MZKIX","pamer_desc":"Pamerin Avatar Roblox Terkeren Lu!","pamer_rules":"Boleh pamer ava apa aja | No spam","cek_ava_title":"CEK AVATAR ROBLOX • MZKIX","cek_ava_desc":"Cek avatar Roblox siapa aja, tanpa ribet!","vouch_title":"Vouch MZKIX","testi_title":"PESANAN SELESAI","sultan_title":"TOP SULTAN MZKIX","welcome_card_text":"WELCOME","goodbye_card_text":"GOODBYE","welcome_card_color":"255,45,45","auto_delete_ticket":5,"sultan_msg_id":0,"emoji_welcome":"👋","emoji_goodbye":"👋","emoji_verif":"✅","emoji_role":"🎭","emoji_pricelist":"🛒","emoji_ticket":"🎫","emoji_logs":"📋","emoji_sultan":"👑","emoji_reputation":"⭐","emoji_vouch":"🧾","emoji_pamer_ava":"✨","emoji_cek_ava":"🎮","emoji_settings":"⚙️","emoji_control":"🎛️","emoji_tutup":"🔒","emoji_klaim":"🛡️","emoji_done":"✅","emoji_buka_ticket":"🎫","emoji_pamer_btn":"✨","emoji_verif_btn":"✅","emoji_pricelist_btn":"🛒","panel_titles":{"welcome":"SELAMAT DATANG DI MZKIX","goodbye":"SAMPAI JUMPA!","verifikasi":"VERIFIKASI MZKIX","role":"AMBIL ROLE MZKIX","pricelist":"PRICELIST MZKIX","ticket":"OPEN TICKET • MZKIX","logs":"TICKET LOGS","sultan":"TOP SULTAN MZKIX","reputation":"REPUTATION MZKIX","vouch":"VOUCH MZKIX","pamer_ava":"PAMER AVA ROBLOX • MZKIX","cek_ava":"CEK AVATAR ROBLOX • MZKIX","settings":"SETTING BOT MZKIX"},"panel_descs":{"welcome":"Selamat datang di MZKIX!","goodbye":"Sampai jumpa lagi!","verifikasi":"Klik untuk verifikasi","role":"Pilih role kamu","pricelist":"Pilih kategori di dropdown bawah!","ticket":"Klik Buka Ticket di bawah, isi formulir nya!","logs":"Log ticket otomatis","sultan":"Leaderboard pelanggan terbaik","reputation":"Bukti transaksi","vouch":"Review buyer","pamer_ava":"Pamer avatar Roblox kamu!","cek_ava":"Cek avatar Roblox siapa aja!","settings":"Setting bot modern"},"pricelist_items":[{"key":"robux","label":"Robux Visend & Vilog","emoji":"💎","items":[{"name":"Visend 100 R$","price":15000},{"name":"Visend 500 R$","price":70000},{"name":"Visend 1000 R$","price":135000},{"name":"Vilog 100 R$","price":13000},{"name":"Vilog 500 R$","price":60000},{"name":"Vilog 1000 R$","price":115000}]},{"key":"plus","label":"Roblox Plus","emoji":"👑","items":[{"name":"1 Bulan","price":25000},{"name":"3 Bulan","price":65000}]},{"key":"akun","label":"Akun Roblox","emoji":"👾","items":[{"name":"Akun Polosan","price":10000}]},{"key":"bot","label":"Jasa Buat Bot","emoji":"🤖","items":[{"name":"Bot Simple","price":30000},{"name":"Bot Full Fitur","price":100000}]},{"key":"server","label":"Jasa Server DC","emoji":"🖥️","items":[{"name":"Setup Basic","price":25000},{"name":"Setup Full","price":75000},{"name":"Perbaiki Server","price":20000}]},{"key":"coding","label":"Jasa Coding","emoji":"💻","items":[{"name":"Fix Error Kecil","price":15000}]},{"key":"desain","label":"Jasa Desain","emoji":"🎨","items":[{"name":"Logo Simple","price":15000},{"name":"Banner Server","price":25000},{"name":"Paket Branding","price":50000}]},{"key":"hosting","label":"Hosting Bot","emoji":"☁️","items":[{"name":"1 Bulan","price":30000},{"name":"3 Bulan","price":80000}]},{"key":"rekber","label":"Rekber / Rekbar","emoji":"📦","items":[{"name":"Fee Rekber","price":5000}]}]}
 def load_settings():
     try:
-        with open(SETTINGS_FILE) as f:
-            d=json.load(f); m=DEFAULT_SETTINGS.copy(); m.update(d); return m
+        with open(SETTINGS_FILE) as f: d=json.load(f); m=DEFAULT_SETTINGS.copy(); m.update(d); return m
     except: return DEFAULT_SETTINGS.copy()
 def save_settings():
     with open(SETTINGS_FILE,"w") as f: json.dump(BOT_SETTINGS,f,indent=2)
@@ -42,12 +35,11 @@ def load_data():
         with open(DATA_FILE) as f: return json.load(f)
     except: return {"testi":86,"vouch":49,"sultan":{}}
 def save_data():
-    with open(DATA_FILE,"w") as f: json.dump({"testi":testi_counter,"vouch":vouch_counter,"sultan":sultan_data},f)
-_data=load_data(); testi_counter=_data.get("testi",86); vouch_counter=_data.get("vouch",49); sultan_data=_data.get("sultan",{})
+    with open(DATA_FILE,"w") as f: json.dump({"testi":testi_counter,"vouch":vouch_counter,"sultan":sultan_data,"sultan_msg_id":BOT_SETTINGS.get("sultan_msg_id",0)},f)
+_data=load_data(); testi_counter=_data.get("testi",86); vouch_counter=_data.get("vouch",49); sultan_data=_data.get("sultan",{}); BOT_SETTINGS["sultan_msg_id"]=_data.get("sultan_msg_id",BOT_SETTINGS.get("sultan_msg_id",0))
 def norm_sultan():
     global sultan_data; n={}
-    for k,v in sultan_data.items():
-        n[int(k)]=v if isinstance(v,dict) else {"total":int(v),"count":1}
+    for k,v in sultan_data.items(): n[int(k)]=v if isinstance(v,dict) else {"total":int(v),"count":1}
     sultan_data=n
 norm_sultan()
 ticket_data={}
@@ -63,9 +55,7 @@ def fmt_rp(n):
     except: return str(n)
 def on_off(v): return "🟢 ON" if v else "🔴 OFF"
 def mzkix_embed(t,d,c=None):
-    e=discord.Embed(title=t,description=d,color=c if c is not None else get_color("bot_color"))
-    e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None)
-    e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); return e
+    e=discord.Embed(title=t,description=d,color=c if c is not None else get_color("bot_color")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); return e
 @bot.event
 async def on_ready():
     print(f"✅ {bot.user}"); await bot.change_presence(activity=discord.Game(name=BOT_SETTINGS.get("bot_status","MZKIX")))
@@ -73,32 +63,26 @@ async def on_ready():
     except Exception as e: print(e)
     if not auto_update_sultan.is_running(): auto_update_sultan.start()
 async def card(member,is_welcome):
-    try:
-        bg=Image.open(BOT_SETTINGS.get("welcome_file" if is_welcome else "goodbye_file",WELCOME_FILE)).convert("RGBA").resize((1000,400))
+    try: bg=Image.open(BOT_SETTINGS.get("welcome_file" if is_welcome else "goodbye_file",WELCOME_FILE)).convert("RGBA").resize((1000,400))
     except: bg=Image.new("RGBA",(1000,400),(43,26,77,255))
     bg=Image.alpha_composite(bg,Image.new("RGBA",(1000,400),(0,0,0,80)))
     async with aiohttp.ClientSession() as s:
         async with s.get(str(member.display_avatar.url)) as r: data=await r.read()
-    av=Image.open(io.BytesIO(data)).convert("RGBA").resize((220,220)); mask=Image.new("L",(220,220),0); ImageDraw.Draw(mask).ellipse((0,0,220,220),fill=255)
-    ImageDraw.Draw(bg).ellipse((390,30,610,250),fill=(255,255,255,255)); bg.paste(av,(390,30),mask); d=ImageDraw.Draw(bg)
+    av=Image.open(io.BytesIO(data)).convert("RGBA").resize((220,220)); mask=Image.new("L",(220,220),0); ImageDraw.Draw(mask).ellipse((0,0,220,220),fill=255); ImageDraw.Draw(bg).ellipse((390,30,610,250),fill=(255,255,255,255)); bg.paste(av,(390,30),mask); d=ImageDraw.Draw(bg)
     try: f1=ImageFont.truetype("arialbd.ttf",70); f2=ImageFont.truetype("arialbd.ttf",45)
     except: f1=ImageFont.load_default(); f2=ImageFont.load_default()
     def ct(t,y,f,fill):
         w=d.textbbox((0,0),t,font=f)[2]; d.text(((1000-w)/2,y),t,font=f,fill=fill)
     try: r,g,b=[int(x) for x in BOT_SETTINGS.get("welcome_card_color","255,45,45").split(",")]
     except: r,g,b=255,45,45
-    ct(BOT_SETTINGS.get("welcome_card_text" if is_welcome else "goodbye_card_text","WELCOME"),260,f1,(r,g,b,255)); ct(member.name.upper(),330,f2,(255,255,255,255))
-    buf=io.BytesIO(); bg.convert("RGB").save(buf,format="PNG"); buf.seek(0); return discord.File(buf,filename="welcome_mzkix.png" if is_welcome else "goodbye_mzkix.png")
+    ct(BOT_SETTINGS.get("welcome_card_text" if is_welcome else "goodbye_card_text","WELCOME"),260,f1,(r,g,b,255)); ct(member.name.upper(),330,f2,(255,255,255,255)); buf=io.BytesIO(); bg.convert("RGB").save(buf,format="PNG"); buf.seek(0); return discord.File(buf,filename="welcome_mzkix.png" if is_welcome else "goodbye_mzkix.png")
 @bot.event
 async def on_member_join(m):
     if BOT_SETTINGS.get("maintenance") or not BOT_SETTINGS.get("welcome_on"): return
     ch=get_ch("ch_welcome")
     if not ch: return
-    e=discord.Embed(color=get_color("bot_color_welcome")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None)
-    e.description=f"{parse_emoji(BOT_SETTINGS.get('emoji_welcome','👋'))} **{BOT_SETTINGS.get('welcome_title')}**\n\nHalo {m.mention}!\n{BOT_SETTINGS.get('welcome_desc')}\n\n✅ Verifikasi di <#{BOT_SETTINGS.get('ch_verifikasi')}>\n📋 Harga di <#{BOT_SETTINGS.get('ch_pricelist')}>\n🎫 Order di <#{BOT_SETTINGS.get('ch_ticket')}>\n💎 Vouch di <#{BOT_SETTINGS.get('ch_vouch')}>\n⭐ Reputasi di <#{BOT_SETTINGS.get('ch_reputation')}>\n👑 Sultan di <#{BOT_SETTINGS.get('ch_sultan')}>\n✨ Pamer ava di <#{BOT_SETTINGS.get('ch_pamer_ava')}>"
-    e.set_footer(text=BOT_SETTINGS.get("welcome_footer","MZKIX").replace("{count}",str(m.guild.member_count)))
-    try:
-        f=await card(m,True); e.set_image(url="attachment://welcome_mzkix.png"); await ch.send(content=f"{m.mention} Selamat datang! 🎉",embed=e,file=f)
+    e=discord.Embed(color=get_color("bot_color_welcome")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"{parse_emoji(BOT_SETTINGS.get('emoji_welcome','👋'))} **{BOT_SETTINGS.get('welcome_title')}**\n\nHalo {m.mention}!\n{BOT_SETTINGS.get('welcome_desc')}\n\n✅ Verifikasi di <#{BOT_SETTINGS.get('ch_verifikasi')}>\n📋 Harga di <#{BOT_SETTINGS.get('ch_pricelist')}>\n🎫 Order di <#{BOT_SETTINGS.get('ch_ticket')}>\n💎 Vouch di <#{BOT_SETTINGS.get('ch_vouch')}>\n⭐ Reputasi di <#{BOT_SETTINGS.get('ch_reputation')}>\n👑 Sultan di <#{BOT_SETTINGS.get('ch_sultan')}>\n✨ Pamer ava di <#{BOT_SETTINGS.get('ch_pamer_ava')}>"; e.set_footer(text=BOT_SETTINGS.get("welcome_footer","MZKIX").replace("{count}",str(m.guild.member_count)))
+    try: f=await card(m,True); e.set_image(url="attachment://welcome_mzkix.png"); await ch.send(content=f"{m.mention} Selamat datang! 🎉",embed=e,file=f)
     except: e.set_image(url=get_banner("banner_welcome")); await ch.send(content=f"{m.mention} Selamat datang! 🎉",embed=e)
 @bot.event
 async def on_member_remove(m):
@@ -106,8 +90,7 @@ async def on_member_remove(m):
     ch=get_ch("ch_goodbye")
     if not ch: return
     e=discord.Embed(title=f"{parse_emoji(BOT_SETTINGS.get('emoji_goodbye','👋'))} {BOT_SETTINGS.get('goodbye_title')} 😢",description=f"**{m.name}** telah meninggalkan **MZKIX**.\n\n{BOT_SETTINGS.get('goodbye_desc')}",color=0xFF4444); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX"))
-    try:
-        f=await card(m,False); e.set_image(url="attachment://goodbye_mzkix.png"); await ch.send(embed=e,file=f)
+    try: f=await card(m,False); e.set_image(url="attachment://goodbye_mzkix.png"); await ch.send(embed=e,file=f)
     except: e.set_image(url=get_banner("banner_main")); await ch.send(embed=e)
 class VerifView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
@@ -139,22 +122,19 @@ class RoleView(discord.ui.View):
     @discord.ui.button(label="Giveaway",style=discord.ButtonStyle.secondary,custom_id="r6",emoji="🎁")
     async def b6(self,i,b): await self.tog(i,"Giveaway")
 def pricelist_home_embed(inter):
-    s=BOT_SETTINGS; e=discord.Embed(title=f"{parse_emoji(s.get('emoji_pricelist','🛒'))} PRICELIST MZKIX • SUPER LENGKAP 🌟",description="**12 Jualan Terbaik • Harga Termurah • Kualitas Sultan!**\n\nPilih kategori di **dropdown bawah** buat liat harga nya!\n\n⭐ Udah 100+ Testi & Vouch! Aman 100%!",color=get_color("bot_color_pricelist"))
-    e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_pricelist",BANNER_PRICELIST)); e.set_footer(text="MZKIX • Pilih Kategori di Bawah • Aman • Cepat • Terpercaya"); return e
+    s=BOT_SETTINGS; e=discord.Embed(title=f"{parse_emoji(s.get('emoji_pricelist','🛒'))} PRICELIST MZKIX • SUPER LENGKAP 🌟",description="**12 Jualan Terbaik • Harga Termurah • Kualitas Sultan!**\n\nPilih kategori di **dropdown bawah** buat liat harga nya!\n\n⭐ Udah 100+ Testi & Vouch! Aman 100%!",color=get_color("bot_color_pricelist")); e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_pricelist",BANNER_PRICELIST)); e.set_footer(text="MZKIX • Pilih Kategori di Bawah • Aman • Cepat • Terpercaya"); return e
 def pricelist_kat_embed(inter,key):
     s=BOT_SETTINGS; cat=next((c for c in s.get("pricelist_items",[]) if c["key"]==key),None)
     if not cat: return pricelist_home_embed(inter)
     lines=""
     for it in cat.get("items",[]): lines+=f"`{it['name']} - Rp {fmt_rp(it['price'])}`\n"
     if not lines: lines="Belum ada harga, chat admin!"
-    e=discord.Embed(title=f"{parse_emoji(cat.get('emoji','💎'))} {cat.get('label','')} ",description=f"{lines}\n────────────────────────\n\nPilih kategori lain di dropdown bawah! 👇",color=get_color("bot_color_pricelist"))
-    e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_pricelist",BANNER_PRICELIST)); e.set_footer(text="MZKIX • Aman • Cepat • Terpercaya"); return e
+    e=discord.Embed(title=f"{parse_emoji(cat.get('emoji','💎'))} {cat.get('label','')} ",description=f"{lines}\n────────────────────────\n\nPilih kategori lain di dropdown bawah! 👇",color=get_color("bot_color_pricelist")); e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_pricelist",BANNER_PRICELIST)); e.set_footer(text="MZKIX • Aman • Cepat • Terpercaya"); return e
 class PricelistSelect(discord.ui.Select):
     def __init__(self):
         opts=[discord.SelectOption(label="Home Pricelist",value="home",emoji=parse_emoji(BOT_SETTINGS.get("emoji_pricelist","🏠"),"🏠"))]
         for c in BOT_SETTINGS.get("pricelist_items",[]): opts.append(discord.SelectOption(label=c.get("label","")[:100],value=c["key"],emoji=parse_emoji(c.get("emoji","💎"))))
-        opts.append(discord.SelectOption(label="Pembayaran & Cara Order",value="bayar",emoji="💳"))
-        super().__init__(placeholder="🛒 Pilih Kategori Harga...",options=opts,min_values=1,max_values=1,custom_id="pricelist_select")
+        opts.append(discord.SelectOption(label="Pembayaran & Cara Order",value="bayar",emoji="💳")); super().__init__(placeholder="🛒 Pilih Kategori Harga...",options=opts,min_values=1,max_values=1,custom_id="pricelist_select")
     async def callback(self,inter):
         if self.values[0]=="home": await inter.response.edit_message(embed=pricelist_home_embed(inter),view=PricelistView())
         elif self.values[0]=="bayar":
@@ -162,11 +142,7 @@ class PricelistSelect(discord.ui.Select):
         else: await inter.response.edit_message(embed=pricelist_kat_embed(inter,self.values[0]),view=PricelistView())
 class PricelistView(discord.ui.View):
     def __init__(self):
-        super().__init__(timeout=None); self.add_item(PricelistSelect())
-        b1=discord.ui.Button(label="Buka Ticket",style=discord.ButtonStyle.success,emoji=parse_emoji(BOT_SETTINGS.get("emoji_buka_ticket","🎫")))
-        b1.callback=self.go_ticket; self.add_item(b1)
-        b2=discord.ui.Button(label="Lihat Testi",style=discord.ButtonStyle.secondary,emoji="⭐")
-        b2.callback=self.go_testi; self.add_item(b2)
+        super().__init__(timeout=None); self.add_item(PricelistSelect()); b1=discord.ui.Button(label="Buka Ticket",style=discord.ButtonStyle.success,emoji=parse_emoji(BOT_SETTINGS.get("emoji_buka_ticket","🎫"))); b1.callback=self.go_ticket; self.add_item(b1); b2=discord.ui.Button(label="Lihat Testi",style=discord.ButtonStyle.secondary,emoji="⭐"); b2.callback=self.go_testi; self.add_item(b2)
     async def go_ticket(self,inter): await inter.response.send_message(f"Siap order? Buka ticket di <#{BOT_SETTINGS.get('ch_ticket')}> ya! 🎫",ephemeral=True)
     async def go_testi(self,inter): await inter.response.send_message(f"Cek testi di <#{BOT_SETTINGS.get('ch_reputation')}> & vouch di <#{BOT_SETTINGS.get('ch_vouch')}> ⭐",ephemeral=True)
 @bot.tree.command(name="setup-pricelist",description="Kirim Pricelist Modern (Admin)")
@@ -178,12 +154,9 @@ async def kirim_pricelist(inter):
     if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
     ch=get_ch("ch_pricelist"); await ch.send(embed=pricelist_home_embed(inter),view=PricelistView()); await inter.response.send_message(f"✅ Pricelist dikirim ke {ch.mention}!",ephemeral=True)
 class UlasanModal(discord.ui.Modal,title="Kasih Ulasan"):
-    def __init__(self,rating,info):
-        super().__init__(); self.rating=rating; self.info=info; self.ulasan=discord.ui.TextInput(label="Ulasan Lu (Opsional)",placeholder="Fast respon, aman banget!",required=False,style=discord.TextStyle.paragraph,max_length=500); self.add_item(self.ulasan)
+    def __init__(self,rating,info): super().__init__(); self.rating=rating; self.info=info; self.ulasan=discord.ui.TextInput(label="Ulasan Lu (Opsional)",placeholder="Fast respon, aman banget!",required=False,style=discord.TextStyle.paragraph,max_length=500); self.add_item(self.ulasan)
     async def on_submit(self,inter):
-        global vouch_counter; vouch_counter+=1; save_data(); stars="⭐"*self.rating; e=discord.Embed(color=get_color("bot_color_vouch")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None)
-        e.description=f"🧾 **Vouch #{vouch_counter}**\n────────────────────────\n\n👤 **Pelanggan:** {inter.user.mention} ( {inter.user.name} )\n➕ **Layanan Produk:** `{self.info.get('produk','-')}`\n⭐ **Ratting:** {stars} ( {self.rating} / 5 )\n✨ **Ulasan:** {self.ulasan.value or '-'}\n🛡️ **Seller / Staff:** `{self.info.get('seller','MZKIX')}`\n🎫 **ID Tiket:** `{self.info.get('tiket_id','-')}`\n\n────────────────────────"
-        e.set_image(url=get_banner("banner_main")); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); t=get_ch("ch_vouch"); msg=await t.send(embed=e)
+        global vouch_counter; vouch_counter+=1; save_data(); stars="⭐"*self.rating; e=discord.Embed(color=get_color("bot_color_vouch")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"🧾 **Vouch #{vouch_counter}**\n────────────────────────\n\n👤 **Pelanggan:** {inter.user.mention} ( {inter.user.name} )\n➕ **Layanan Produk:** `{self.info.get('produk','-')}`\n⭐ **Ratting:** {stars} ( {self.rating} / 5 )\n✨ **Ulasan:** {self.ulasan.value or '-'}\n🛡️ **Seller / Staff:** `{self.info.get('seller','MZKIX')}`\n🎫 **ID Tiket:** `{self.info.get('tiket_id','-')}`\n\n────────────────────────"; e.set_image(url=get_banner("banner_main")); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); t=get_ch("ch_vouch"); msg=await t.send(embed=e)
         if BOT_SETTINGS.get("vouch_react"): await msg.add_reaction("⭐"); await msg.add_reaction("❤️")
         await inter.response.send_message(f"✅ Makasih vouch nya! ⭐{self.rating}/5\nVouch lu udah ke-post di {t.mention}!",ephemeral=True)
 class RatingView(discord.ui.View):
@@ -202,10 +175,7 @@ class RatingView(discord.ui.View):
     @discord.ui.button(label="Skip",style=discord.ButtonStyle.danger,emoji="❌")
     async def sk(self,i,b): await i.response.send_message("Oke, makasih udah order di MZKIX! 💎",ephemeral=True)
 class TicketModal(discord.ui.Modal,title="Formulir Pemesanan Tiket"):
-    jenis=discord.ui.TextInput(label="Jenis Produk",placeholder="Contoh: robux payout 14 day",required=True,max_length=100)
-    jumlah=discord.ui.TextInput(label="Jumlah Produk",placeholder="9999",required=True,max_length=10,default="1")
-    nominal=discord.ui.TextInput(label="Nominal / Total (Angka aja)",placeholder="Contoh: 1269873",required=True,max_length=15)
-    catatan=discord.ui.TextInput(label="Catatan Tambahan",placeholder="Tuliskan catatan tambahan jika ada...",required=False,style=discord.TextStyle.paragraph,max_length=1000)
+    jenis=discord.ui.TextInput(label="Jenis Produk",placeholder="Contoh: robux payout 14 day",required=True,max_length=100); jumlah=discord.ui.TextInput(label="Jumlah Produk",placeholder="9999",required=True,max_length=10,default="1"); catatan=discord.ui.TextInput(label="Catatan Tambahan",placeholder="Tuliskan catatan tambahan jika ada...",required=False,style=discord.TextStyle.paragraph,max_length=1000)
     async def on_submit(self,inter):
         await inter.response.defer(ephemeral=True)
         if BOT_SETTINGS.get("maintenance"): await inter.followup.send(BOT_SETTINGS.get("maintenance_msg"),ephemeral=True); return
@@ -215,32 +185,42 @@ class TicketModal(discord.ui.Modal,title="Formulir Pemesanan Tiket"):
             if r.permissions.administrator: ov[r]=discord.PermissionOverwrite(view_channel=True,send_messages=True)
         cat=discord.utils.get(g.categories,name="TICKET")
         if not cat: cat=await g.create_category("TICKET")
-        ch=await g.create_text_channel(f"ticket-{inter.user.name}",category=cat,overwrites=ov); tid=f"MZKIX-{random.randint(100,999)}"
+        ch=await g.create_text_channel(f"ticket-{inter.user.name}",category=cat,overwrites=ov); tid=f"MZKIX-{random.randint(100,999)}"; info={"user_id":inter.user.id,"produk":self.jenis.value,"jumlah":self.jumlah.value,"nominal":0,"catatan":self.catatan.value or "-","tiket_id":f"#{tid}","seller":g.me.display_name,"claimed_by":None,"created_at":datetime.now()}; ticket_data[ch.id]=info; e=discord.Embed(color=get_color("bot_color_ticket")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"🔔 {inter.user.mention} membuka tiket!\n@Owner\n\n🎫 **Tiket #{tid}**\n\nHalo {inter.user.mention}, staff kami akan segera melayani pesanan Anda.\n\n✨ **Jenis Produk:** `{self.jenis.value}`\n✨ **Jumlah Produk:** `{self.jumlah.value}`\n**Catatan Tambahan:**\n{self.catatan.value or '-'}\n\n────────────────────────\n\n💳 **Bayar via QR di bawah ini ya!**"; e.set_image(url=BOT_SETTINGS.get("qris",QRIS_MZKIX)); e.set_footer(text=f"{datetime.now().strftime('%m/%d/%y, %I:%M %p')} • Tiket ID: {tid} | Pembuat: {inter.user.name}"); await ch.send(embed=e,view=TicketActionView(info)); await inter.followup.send(f"✅ Ticket dibuat! {ch.mention}",ephemeral=True)
+class NominalModal(discord.ui.Modal,title="Isi Nominal Transaksi"):
+    def __init__(self,view_ref,auto_close=False): super().__init__(); self.view_ref=view_ref; self.auto_close=auto_close; self.nominal=discord.ui.TextInput(label="Nominal / Total (Angka aja)",placeholder="Contoh: 2340000",required=True,max_length=15); self.add_item(self.nominal)
+    async def on_submit(self,inter):
         try: nom=int(self.nominal.value.replace(".","").replace(",","").replace("Rp","").strip())
-        except: nom=0
-        info={"user_id":inter.user.id,"produk":self.jenis.value,"jumlah":self.jumlah.value,"nominal":nom,"catatan":self.catatan.value or "-","tiket_id":f"#{tid}","seller":g.me.display_name,"claimed_by":None,"created_at":datetime.now()}; ticket_data[ch.id]=info
-        e=discord.Embed(color=get_color("bot_color_ticket")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None)
-        e.description=f"🔔 {inter.user.mention} membuka tiket!\n@Owner\n\n🎫 **Tiket #{tid}**\n\nHalo {inter.user.mention}, staff kami akan segera melayani pesanan Anda.\n\n✨ **Jenis Produk:** `{self.jenis.value}`\n✨ **Jumlah Produk:** `{self.jumlah.value}`\n🪙 **Nominal:** `Rp {fmt_rp(nom)}`\n**Catatan Tambahan:**\n{self.catatan.value or '-'}\n\n────────────────────────\n\n💳 **Bayar via QR di bawah ini ya!**"
-        e.set_image(url=BOT_SETTINGS.get("qris",QRIS_MZKIX)); e.set_footer(text=f"{datetime.now().strftime('%m/%d/%y, %I:%M %p')} • Tiket ID: {tid} | Pembuat: {inter.user.name}"); await ch.send(embed=e,view=TicketActionView(info)); await inter.followup.send(f"✅ Ticket dibuat! {ch.mention}",ephemeral=True)
+        except: await inter.response.send_message("❌ Harus angka! Contoh: 2340000",ephemeral=True); return
+        self.view_ref.info["nominal"]=nom; ticket_data[inter.channel.id]=self.view_ref.info
+        if self.auto_close: await inter.response.send_message(f"✅ Nominal Rp {fmt_rp(nom)} di-set! Lanjut tutup ticket...",ephemeral=True); await self.view_ref.do_close(inter)
+        else: await inter.response.send_message(f"✅ Nominal di-set jadi Rp {fmt_rp(nom)}!\n\nSekarang pencet **Tutup Tiket** buat selesaikan!",ephemeral=True); await inter.channel.send(f"🪙 **Nominal di-set oleh {inter.user.mention}: Rp {fmt_rp(nom)}**")
 class TicketActionView(discord.ui.View):
     def __init__(self,info): super().__init__(timeout=None); self.info=info
-    @discord.ui.button(label="Tutup Tiket",style=discord.ButtonStyle.danger)
-    async def tutup(self,inter,btn):
-        btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_tutup","🔒"))
-        if not is_staff(inter.user): await inter.response.send_message("❌ Cuma Staff yang bisa pencet tombol ini!",ephemeral=True); return
-        info=self.info; pembeli=inter.guild.get_member(info.get("user_id",inter.user.id)) or inter.user; ditutup=inter.user; created=info.get("created_at",datetime.now()); closed=datetime.now(); dur=closed-created; menit=int(dur.total_seconds()//60); dur_str=f"{int(dur.total_seconds())} Detik" if menit<1 else f"{menit} Menit"
-        log=get_ch("ch_logs")
+    async def do_close(self,inter):
+        info=self.info; pembeli=inter.guild.get_member(info.get("user_id",inter.user.id)) or inter.user; ditutup=inter.user; created=info.get("created_at",datetime.now()); closed=datetime.now(); dur=closed-created; menit=int(dur.total_seconds()//60); dur_str=f"{int(dur.total_seconds())} Detik" if menit<1 else f"{menit} Menit"; log=get_ch("ch_logs")
         if log:
-            le=discord.Embed(color=0xFFD700); le.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None)
-            le.description=f"🎫 **LOG TIKET • {info.get('tiket_id','-')}**\n────────────────────────\n\n🔷 **Informasi Tiket**\n\n**Pelanggan**\n{pembeli.mention}\n\n**Ditutup Oleh**\n{ditutup.mention}\n\n**Waktu Dibuat**\n{created.strftime('%B %d, %Y at %I:%M %p')}\n\n**Waktu Ditutup**\n{closed.strftime('%B %d, %Y at %I:%M %p')}\n\n**Durasi Layanan**\n`{dur_str}`\n\n────────────────────────\n\n✚ **Detail Pesanan**\n\n**Produk**\n`{info.get('produk','-')}`\n\n**Jumlah**\n`{info.get('jumlah','-')}`\n\n**Total Transaksi**\n`Rp {fmt_rp(info.get('nominal',0))}`\n\n────────────────────────"; le.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); await log.send(embed=le)
-        await inter.response.send_message(f"Ticket akan ditutup dalam {BOT_SETTINGS.get('auto_delete_ticket',5)} detik...\n📩 DM vouch udah dikirim ke {pembeli.mention}!",ephemeral=True)
+            le=discord.Embed(color=0xFFD700); le.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); le.description=f"🎫 **LOG TIKET • {info.get('tiket_id','-')}**\n────────────────────────\n\n🔷 **Informasi Tiket**\n\n**Pelanggan**\n{pembeli.mention}\n\n**Ditutup Oleh**\n{ditutup.mention}\n\n**Waktu Dibuat**\n{created.strftime('%B %d, %Y at %I:%M %p')}\n\n**Waktu Ditutup**\n{closed.strftime('%B %d, %Y at %I:%M %p')}\n\n**Durasi Layanan**\n`{dur_str}`\n\n────────────────────────\n\n✚ **Detail Pesanan**\n\n**Produk**\n`{info.get('produk','-')}`\n\n**Jumlah**\n`{info.get('jumlah','-')}`\n\n**Total Transaksi**\n`Rp {fmt_rp(info.get('nominal',0))}`\n\n────────────────────────"; le.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); await log.send(embed=le)
+        if pembeli.id not in sultan_data: sultan_data[pembeli.id]={"total":0,"count":0}
+        if isinstance(sultan_data[pembeli.id],int): sultan_data[pembeli.id]={"total":sultan_data[pembeli.id],"count":1}
+        sultan_data[pembeli.id]["total"]+=info.get("nominal",0); sultan_data[pembeli.id]["count"]+=1; save_data()
+        try: await update_sultan_board(inter.guild)
+        except: pass
+        global testi_counter; testi_counter+=1; save_data(); te=discord.Embed(color=get_color("bot_color")); te.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); te.description=f"⭐ **{BOT_SETTINGS.get('testi_title')}**\n────────────────────────\n\n🎫 **No Testi:** `#{testi_counter}`\n👤 **Pembeli:** {pembeli.mention} ( {pembeli.name} )\n➕ **Produk:** `{info.get('produk','-')}`\n🪙 **Nominal:** `{fmt_rp(info.get('nominal',0))}`\n📅 **Tanggal:** `{datetime.now().strftime('%m/%d/%y')}`\n✅ **Status:** `Done`\n\n────────────────────────\n\n⭐ *Terima kasih sudah membeli dan mempercayai toko kami!*\n\n────────────────────────"; te.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); rep=get_ch("ch_reputation"); await rep.send(embed=te)
         try:
             dm=discord.Embed(title="⭐ PESANAN SELESAI - KASIH VOUCH YUK!",description=f"Halo {pembeli.mention}!\n\nPesanan lu udah selesai! 💎\n\n🛒 **Produk:** `{info.get('produk','-')}`\n🎫 **ID:** `{info.get('tiket_id','-')}`\n\nKasih rating 1-5 di bawah ya!",color=0xFFD700); await pembeli.send(embed=dm,view=RatingView(info))
+        except: pass
+        try: await inter.followup.send(f"Ticket akan ditutup dalam {BOT_SETTINGS.get('auto_delete_ticket',5)} detik...\n📩 DM vouch udah dikirim!\n📋 Log + Sultan + Testi udah ke-update di {rep.mention}!",ephemeral=True)
         except: pass
         await discord.utils.sleep_until(datetime.now()+timedelta(seconds=BOT_SETTINGS.get("auto_delete_ticket",5)))
         try: await inter.channel.delete()
         except: pass
         if inter.channel.id in ticket_data: del ticket_data[inter.channel.id]
+    @discord.ui.button(label="Tutup Tiket",style=discord.ButtonStyle.danger)
+    async def tutup(self,inter,btn):
+        btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_tutup","🔒"))
+        if not is_staff(inter.user): await inter.response.send_message("❌ Cuma Staff yang bisa pencet tombol ini!",ephemeral=True); return
+        if self.info.get("nominal",0)==0: await inter.response.send_modal(NominalModal(self,auto_close=True)); return
+        await inter.response.defer(ephemeral=True); await self.do_close(inter)
     @discord.ui.button(label="Klaim Tiket",style=discord.ButtonStyle.primary)
     async def klaim(self,inter,btn):
         btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_klaim","🛡️"))
@@ -251,7 +231,7 @@ class TicketActionView(discord.ui.View):
     async def done(self,inter,btn):
         btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_done","✅"))
         if not is_staff(inter.user): await inter.response.send_message("❌ Cuma Staff yang bisa pencet Done!",ephemeral=True); return
-        btn.disabled=True; btn.label=f"Done oleh {inter.user.display_name}"; await inter.response.edit_message(view=self); await inter.followup.send(f"✅ Pesanan DONE oleh {inter.user.mention}!",ephemeral=False)
+        await inter.response.send_modal(NominalModal(self,auto_close=False))
 class TicketView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Buka Ticket",style=discord.ButtonStyle.primary,custom_id="open_ticket")
@@ -273,13 +253,11 @@ async def setup_role(inter):
     if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
     ch=get_ch("ch_role"); e=discord.Embed(title=f"{parse_emoji(BOT_SETTINGS.get('emoji_role','🎭'))} {BOT_SETTINGS.get('role_title')} ✨",description=f"**{BOT_SETTINGS.get('role_desc')}**\n\n💎 **Buyer Robux**\n👾 **Buyer Akun**\n🛠️ **Buyer Jasa**\n💎 **Seller**\n📢 **Notif Promo**\n🎁 **Giveaway**",color=0x9B59B6); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.set_image(url=get_banner("banner_main")); await ch.send(embed=e,view=RoleView()); await inter.response.send_message(f"✅ Role dikirim ke {ch.mention}!",ephemeral=True)
 def build_sultan_embed(g):
-    ss=sorted(sultan_data.items(),key=lambda x: x[1].get("total",0) if isinstance(x[1],dict) else int(x[1]),reverse=True)[:10]; tp=len(sultan_data); tpes=sum(v.get("count",0) if isinstance(v,dict) else 1 for v in sultan_data.values()); tom=sum(v.get("total",0) if isinstance(v,dict) else int(v) for v in sultan_data.values())
-    d=f"🏆 **TOP 10 SULTAN {BOT_SETTINGS.get('bot_name','MZKIX').split('•')[0].strip()}**\n\n**{BOT_SETTINGS.get('bot_name','MZKIX')} • LEADERBOARD PELANGGAN TERBAIK**\nDaftar peringkat pelanggan setia dengan akumulasi nominal pembelian tertinggi.\n\n"; medals=["🥇","🥈","🥉"]
+    ss=sorted(sultan_data.items(),key=lambda x: x[1].get("total",0) if isinstance(x[1],dict) else int(x[1]),reverse=True)[:10]; tp=len(sultan_data); tpes=sum(v.get("count",0) if isinstance(v,dict) else 1 for v in sultan_data.values()); tom=sum(v.get("total",0) if isinstance(v,dict) else int(v) for v in sultan_data.values()); d=f"🏆 **TOP 10 SULTAN {BOT_SETTINGS.get('bot_name','MZKIX').split('•')[0].strip()}**\n\n**{BOT_SETTINGS.get('bot_name','MZKIX')} • LEADERBOARD PELANGGAN TERBAIK**\nDaftar peringkat pelanggan setia dengan akumulasi nominal pembelian tertinggi.\n\n"; medals=["🥇","🥈","🥉"]
     for i,(uid,data) in enumerate(ss):
         tot=data.get("total",0) if isinstance(data,dict) else int(data); cnt=data.get("count",0) if isinstance(data,dict) else 1; mem=g.get_member(uid) if g else None; nm=f"{mem.mention} ( {mem.name} )" if mem else f"<@{uid}> ( - )"; med=medals[i] if i<3 else "🏅"; d+=f"{med} **Peringkat #{i+1}** - {nm}\n└ Rp {fmt_rp(tot)} • {cnt}x Transaksi\n\n"
     if not ss: d+="Belum ada sultan! 💎\n\n"
-    d+=f"📊 **STATISTIK TRANSAKSI**\n• Pembeli: {tp} Pembeli\n• Pesanan: {tpes} Pesanan\n• Omset: Rp {fmt_rp(tom)}\n\n⚡ *Auto update tiap 1 menit & tiap ada transaksi baru.*\nTerakhir diperbarui: {datetime.now().strftime('%Y-%m-%d %H:%M')} WIB"
-    e=discord.Embed(color=0xFFD700); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=d; e.set_image(url=get_banner("banner_main")); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); return e
+    d+=f"📊 **STATISTIK TRANSAKSI**\n• Pembeli: {tp} Pembeli\n• Pesanan: {tpes} Pesanan\n• Omset: Rp {fmt_rp(tom)}\n\n⚡ *Auto update tiap 1 menit & tiap ada transaksi baru.*\nTerakhir diperbarui: {datetime.now().strftime('%Y-%m-%d %H:%M')} WIB"; e=discord.Embed(color=0xFFD700); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=d; e.set_image(url=get_banner("banner_main")); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); return e
 async def update_sultan_board(g=None):
     if g is None:
         if not bot.guilds: return
@@ -302,8 +280,14 @@ async def setup_top_sultan(inter):
     await inter.response.send_message("⏳ Mengirim papan Top Sultan...",ephemeral=True); await update_sultan_board(inter.guild); await inter.followup.send(f"✅ Papan Top Sultan udah dikirim ke {get_ch('ch_sultan').mention}!",ephemeral=True)
 @bot.tree.command(name="top-sultan",description="Refresh Top Sultan")
 async def top_sultan(inter): await inter.response.send_message("⏳ Refresh...",ephemeral=True); await update_sultan_board(inter.guild); await inter.followup.send(f"✅ Udah di-refresh di {get_ch('ch_sultan').mention}!",ephemeral=True)
+@bot.tree.command(name="sultan-add",description="Tambah Sultan Manual (Admin)")
+async def sultan_add(inter,pembeli:discord.Member,nominal:int,produk:str="-"):
+    if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
+    if pembeli.id not in sultan_data: sultan_data[pembeli.id]={"total":0,"count":0}
+    if isinstance(sultan_data[pembeli.id],int): sultan_data[pembeli.id]={"total":sultan_data[pembeli.id],"count":1}
+    sultan_data[pembeli.id]["total"]+=nominal; sultan_data[pembeli.id]["count"]+=1; save_data(); await update_sultan_board(inter.guild); await inter.response.send_message(f"✅ {pembeli.mention} ditambahin Rp {fmt_rp(nominal)}! Total Rp {fmt_rp(sultan_data[pembeli.id]['total'])} • {sultan_data[pembeli.id]['count']}x Transaksi",ephemeral=True)
 @bot.tree.command(name="testi",description="Buat Testi Otomatis - Nominal + Foto (Admin)")
-async def testi(inter,pembeli:discord.Member,produk:str,nominal:int,foto:discord.Attachment,foto2:discord.Attachment=None):
+async def testi(inter,pembeli:discord.Member,produk:str,nominal:int,foto:discord.Attachment=None):
     if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
     global testi_counter; testi_counter+=1; tanggal=datetime.now().strftime("%m/%d/%y")
     if pembeli.id not in sultan_data: sultan_data[pembeli.id]={"total":0,"count":0}
@@ -311,9 +295,9 @@ async def testi(inter,pembeli:discord.Member,produk:str,nominal:int,foto:discord
     sultan_data[pembeli.id]["total"]+=nominal; sultan_data[pembeli.id]["count"]+=1; save_data()
     try: await update_sultan_board(inter.guild)
     except: pass
-    e=discord.Embed(color=get_color("bot_color")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"⭐ **{BOT_SETTINGS.get('testi_title')}**\n────────────────────────\n\n🎫 **No Testi:** `#{testi_counter}`\n👤 **Pembeli:** {pembeli.mention} ( {pembeli.name} )\n➕ **Produk:** `{produk}`\n🪙 **Nominal:** `{fmt_rp(nominal)}`\n📅 **Tanggal:** `{tanggal}`\n✅ **Status:** `Done`\n\n────────────────────────\n\n⭐ *Terima kasih sudah membeli dan mempercayai toko kami!*\n\n────────────────────────"; e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); e.set_image(url=foto.url); t=get_ch("ch_reputation"); await t.send(embed=e)
-    if foto2: await t.send(foto2.url)
-    await inter.response.send_message(f"✅ Testi #{testi_counter} buat {pembeli.mention} udah dikirim!",ephemeral=True)
+    e=discord.Embed(color=get_color("bot_color")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"⭐ **{BOT_SETTINGS.get('testi_title')}**\n────────────────────────\n\n🎫 **No Testi:** `#{testi_counter}`\n👤 **Pembeli:** {pembeli.mention} ( {pembeli.name} )\n➕ **Produk:** `{produk}`\n🪙 **Nominal:** `{fmt_rp(nominal)}`\n📅 **Tanggal:** `{tanggal}`\n✅ **Status:** `Done`\n\n────────────────────────\n\n⭐ *Terima kasih sudah membeli dan mempercayai toko kami!*\n\n────────────────────────"; e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX"))
+    if foto: e.set_image(url=foto.url)
+    t=get_ch("ch_reputation"); await t.send(embed=e); await inter.response.send_message(f"✅ Testi #{testi_counter} buat {pembeli.mention} udah dikirim ke {t.mention}!",ephemeral=True)
 @bot.tree.command(name="vouch",description="Buat Vouch (Admin)")
 async def vouch(inter,pelanggan:discord.Member,produk:str,rating:int,ulasan:str="-",seller:discord.Member=None,id_tiket:str=""):
     if rating<1 or rating>5: await inter.response.send_message("Rating harus 1-5!",ephemeral=True); return
@@ -331,23 +315,72 @@ async def vouch_buyer(inter):
             stars="⭐"*r; e=discord.Embed(color=get_color("bot_color_vouch")); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"🧾 **Vouch #{vouch_counter}**\n────────────────────────\n\n👤 **Pelanggan:** {inn.user.mention} ( {inn.user.name} )\n➕ **Layanan Produk:** `{self.produk.value}`\n⭐ **Ratting:** {stars} ( {r} / 5 )\n✨ **Ulasan:** {self.ulasan.value or '-'}\n🛡️ **Seller / Staff:** `{self.seller.value}`\n🎫 **ID Tiket:** `#{self.id_tiket.value}`\n\n────────────────────────"; e.set_image(url=get_banner("banner_main")); e.set_footer(text=BOT_SETTINGS.get("bot_footer","MZKIX")); t=get_ch("ch_vouch"); await t.send(embed=e); await inn.response.send_message(f"✅ Makasih vouch nya! Vouch #{vouch_counter} udah dikirim!",ephemeral=True)
     await inter.response.send_modal(VM())
 async def get_roblox_avatar(u):
+    u=str(u).strip().replace("@","").replace(" ","").lower()
+    if not u: return None
     try:
         async with aiohttp.ClientSession() as s:
-            async with s.get(f"https://users.roblox.com/v1/users/search?keyword={u}&limit=1") as r: d=await r.json()
-            if not d.get("data"): return None
-            usr=d["data"][0]; uid=usr["id"]
+            uid=None; disp=u
+            async with s.post("https://users.roblox.com/v1/usernames/users",json={"usernames":[u],"excludeBannedUsers":False}) as r:
+                d=await r.json()
+                if d.get("data"): uid=d["data"][0]["id"]; disp=d["data"][0].get("displayName",u); u=d["data"][0].get("name",u)
+            if not uid:
+                async with s.get(f"https://users.roblox.com/v1/users/search?keyword={u}&limit=1") as r:
+                    d=await r.json()
+                    if d.get("data"): uid=d["data"][0]["id"]; disp=d["data"][0].get("displayName",u); u=d["data"][0].get("name",u)
+            if not uid: return None
             async with s.get(f"https://thumbnails.roblox.com/v1/users/avatar?userIds={uid}&size=420x420&format=Png&isCircular=false") as r2: d2=await r2.json(); av=d2["data"][0]["imageUrl"]
-            async with s.get(f"https://users.roblox.com/v1/users/{uid}") as r3: d3=await r3.json(); desc=d3.get("description","-")[:200] or "-"
-        return {"user_id":uid,"display_name":usr["displayName"],"name":usr["name"],"avatar":av,"desc":desc,"created":usr.get("created","")[:10]}
-    except Exception as e: print(e); return None
-class PamerAvaModal(discord.ui.Modal,title="Pamer Ava Roblox"):
-    username=discord.ui.TextInput(label="Username Roblox Lu",placeholder="contoh: noname123",required=True,max_length=20); caption=discord.ui.TextInput(label="Caption (Opsional)",placeholder="Rate ava gue 1-10 dong puh...",required=False,style=discord.TextStyle.paragraph,max_length=200)
+            async with s.get(f"https://users.roblox.com/v1/users/{uid}") as r3: d3=await r3.json(); desc=(d3.get("description","-") or "-")[:200] or "-"; created=d3.get("created","")[:10] or "-"
+        return {"user_id":uid,"display_name":disp,"name":u,"avatar":av,"desc":desc,"created":created}
+    except Exception as e: print(f"Roblox API error: {e}"); return None
+def cek_ava_embed():
+    e=discord.Embed(title=f"{parse_emoji(BOT_SETTINGS.get('emoji_cek_ava','🎮'))} {BOT_SETTINGS.get('cek_ava_title')} 🎮",description=f"**{BOT_SETTINGS.get('cek_ava_desc')}**\n\n**CARA PAKE:**\n1️⃣ Pencet **Cek Avatar Gue** di bawah\n2️⃣ Masukin **Username Roblox** lu (contoh: `1mrafii`)\n3️⃣ Bot langsung ngasih liat avatar lu!\n\n**BISA JUGA:**\n🎮 Pencet **Cek Avatar Temen** buat cek avatar temen lu!\n✨ Pencet **Pamerin Ava Gue** buat pamer avatar lu ke semua orang!\n\n**CONTOH USERNAME:**\n`1mrafii` • `builderman` • `Roblox`\n\n⚠️ Jangan pake `@`, jangan ada spasi!",color=0xFF00FF); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.set_image(url=get_banner("banner_main")); e.set_footer(text="MZKIX • Panel Cek Avatar Selalu Di Bawah • Pencet Tombol Di Bawah!"); return e
+def pamer_ava_embed():
+    e=discord.Embed(title=f"{parse_emoji(BOT_SETTINGS.get('emoji_pamer_ava','✨'))} {BOT_SETTINGS.get('pamer_title')} 🎮",description=f"**Pamerin Avatar Roblox Terkeren Lu!**\n\n**CARA PAMER:**\n1️⃣ Klik **Pamerin Ava Gue** di bawah\n2️⃣ Masukin **Username Roblox** lu\n3️⃣ Bot otomatis ngambil avatar lu\n\n**RULES:**\n{BOT_SETTINGS.get('pamer_rules')}",color=0xFF00FF); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.set_image(url=get_banner("banner_main")); e.set_footer(text="MZKIX • Panel Pamer Ava Selalu Di Bawah!"); return e
+async def refresh_cek_ava_panel(guild):
+    ch=get_ch("ch_cek_ava")
+    if not ch: return
+    mid=BOT_SETTINGS.get("cek_ava_msg_id",0)
+    if mid:
+        try: old=await ch.fetch_message(mid); await old.delete()
+        except: pass
+    msg=await ch.send(embed=cek_ava_embed(),view=CekAvaPanelView()); BOT_SETTINGS["cek_ava_msg_id"]=msg.id; save_settings()
+async def refresh_pamer_panel(guild):
+    ch=get_ch("ch_pamer_ava")
+    if not ch: return
+    mid=BOT_SETTINGS.get("pamer_ava_msg_id",0)
+    if mid:
+        try: old=await ch.fetch_message(mid); await old.delete()
+        except: pass
+    msg=await ch.send(embed=pamer_ava_embed(),view=PamerAvaView()); BOT_SETTINGS["pamer_ava_msg_id"]=msg.id; save_settings()
+class CekAvaModal(discord.ui.Modal,title="Cek Avatar Roblox"):
+    username=discord.ui.TextInput(label="Username Roblox",placeholder="contoh: 1mrafii",required=True,max_length=20)
     async def on_submit(self,inter):
         await inter.response.defer(ephemeral=True); res=await get_roblox_avatar(self.username.value.strip())
-        if not res: await inter.followup.send(f"❌ Username `{self.username.value}` ga ketemu!",ephemeral=True); return
+        if not res: await inter.followup.send(f"❌ Username `{self.username.value}` ga ketemu!\n\nCek lagi ya:\n• Jangan pake `@` (contoh bener: `1mrafii` bukan `@1mrafii`)\n• Jangan ada spasi\n• Username Roblox lu, bukan username Discord / IG!",ephemeral=True); return
+        e=discord.Embed(title=f"🎮 Avatar Roblox - {res['display_name']}",description=f"🎮 **Username:** `{res['name']}`\n🌟 **Display Name:** `{res['display_name']}`\n🆔 **User ID:** `{res['user_id']}`\n📅 **Akun Dibuat:** `{res['created']}`\n📝 **Bio:** {res['desc']}",color=0xFF00FF); e.set_image(url=res["avatar"]); e.set_footer(text="MZKIX • Cek Avatar Roblox"); await inter.followup.send(embed=e,ephemeral=True)
+class PamerAvaModal(discord.ui.Modal,title="Pamer Ava Roblox"):
+    username=discord.ui.TextInput(label="Username Roblox Lu",placeholder="contoh: 1mrafii",required=True,max_length=20); caption=discord.ui.TextInput(label="Caption (Opsional)",placeholder="Rate ava gue 1-10 dong puh...",required=False,style=discord.TextStyle.paragraph,max_length=200)
+    async def on_submit(self,inter):
+        await inter.response.defer(ephemeral=True); res=await get_roblox_avatar(self.username.value.strip())
+        if not res: await inter.followup.send(f"❌ Username `{self.username.value}` ga ketemu!\n\nCek lagi ya:\n• Jangan pake `@` (contoh bener: `1mrafii`)\n• Jangan ada spasi!",ephemeral=True); return
         e=discord.Embed(color=0xFF00FF); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.description=f"✨ **PAMER AVA ROBLOX BARU!**\n\n👤 **Di Pamerin Oleh:** {inter.user.mention}\n🎮 **Username:** `{res['name']}`\n🌟 **Display Name:** `{res['display_name']}`\n🆔 **User ID:** `{res['user_id']}`\n📅 **Akun Dibuat:** `{res['created']}`\n📝 **Bio Roblox:** {res['desc']}\n💬 **Caption:** {self.caption.value or '-'}\n\n────────────────────────\n\n❤️ React kalo suka!\n💬 Komen rate 1-10!"; e.set_image(url=res["avatar"]); e.set_thumbnail(url=inter.user.display_avatar.url); e.set_footer(text="MZKIX • Pamer Ava Roblox"); t=get_ch("ch_pamer_ava"); msg=await t.send(embed=e)
         if BOT_SETTINGS.get("pamer_ava_react"): await msg.add_reaction("❤️"); await msg.add_reaction("🔥"); await msg.add_reaction("⭐")
         await inter.followup.send(f"✅ Ava lu udah dipamerin di {t.mention}!",ephemeral=True)
+        try: await refresh_pamer_panel(inter.guild)
+        except: pass
+class CekAvaPanelView(discord.ui.View):
+    def __init__(self): super().__init__(timeout=None)
+    @discord.ui.button(label="Cek Avatar Gue",style=discord.ButtonStyle.primary,custom_id="cek_ava_btn",emoji="🎮")
+    async def cek_gue(self,inter,btn):
+        await inter.response.send_modal(CekAvaModal())
+    @discord.ui.button(label="Cek Avatar Temen",style=discord.ButtonStyle.secondary,custom_id="cek_ava_temen_btn",emoji="👀")
+    async def cek_temen(self,inter,btn):
+        await inter.response.send_modal(CekAvaModal())
+    @discord.ui.button(label="Pamerin Ava Gue",style=discord.ButtonStyle.success,custom_id="cek_ava_pamer_btn",emoji="✨")
+    async def pamer(self,inter,btn):
+        btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_pamer_btn","✨"))
+        if not BOT_SETTINGS.get("pamer_ava_on"): await inter.response.send_message("Pamer Ava lagi dimatiin!",ephemeral=True); return
+        await inter.response.send_modal(PamerAvaModal())
 class PamerAvaView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
     @discord.ui.button(label="Pamerin Ava Gue",style=discord.ButtonStyle.primary,custom_id="pamer_ava_btn")
@@ -355,38 +388,39 @@ class PamerAvaView(discord.ui.View):
         btn.emoji=parse_emoji(BOT_SETTINGS.get("emoji_pamer_btn","✨"))
         if not BOT_SETTINGS.get("pamer_ava_on"): await inter.response.send_message("Pamer Ava lagi dimatiin!",ephemeral=True); return
         await inter.response.send_modal(PamerAvaModal())
-@bot.tree.command(name="setup-pamer-ava",description="Kirim Panel Pamer Ava (Admin)")
+    @discord.ui.button(label="Cek Avatar Gue",style=discord.ButtonStyle.secondary,custom_id="pamer_ava_cek_btn",emoji="🎮")
+    async def cek(self,inter,btn): await inter.response.send_modal(CekAvaModal())
+@bot.tree.command(name="setup-cek-ava",description="Kirim Panel Cek Avatar Sticky Di Bawah (Admin)")
+async def setup_cek_ava(inter):
+    if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
+    await refresh_cek_ava_panel(inter.guild); await inter.response.send_message(f"✅ Panel Cek Avatar dikirim ke {get_ch('ch_cek_ava').mention}! Panel ini bakal selalu di bawah!",ephemeral=True)
+@bot.tree.command(name="setup-pamer-ava",description="Kirim Panel Pamer Ava Sticky (Admin)")
 async def setup_pamer_ava(inter):
     if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
-    ch=get_ch("ch_pamer_ava"); e=discord.Embed(title=f"{parse_emoji(BOT_SETTINGS.get('emoji_pamer_ava','✨'))} {BOT_SETTINGS.get('pamer_title')} 🎮",description=f"**Pamerin Avatar Roblox Terkeren Lu!**\n\n**CARA PAMER:**\n1️⃣ Klik **Pamerin Ava Gue** di bawah\n2️⃣ Masukin **Username Roblox** lu\n3️⃣ Bot otomatis ngambil avatar lu\n\n**RULES:**\n{BOT_SETTINGS.get('pamer_rules')}",color=0xFF00FF); e.set_author(name=BOT_SETTINGS.get("bot_name","MZKIX"),icon_url=bot.user.display_avatar.url if bot.user else None); e.set_image(url=get_banner("banner_main")); await ch.send(embed=e,view=PamerAvaView()); await inter.response.send_message(f"✅ Panel Pamer Ava dikirim ke {ch.mention}!",ephemeral=True)
+    await refresh_pamer_panel(inter.guild); await inter.response.send_message(f"✅ Panel Pamer Ava dikirim ke {get_ch('ch_pamer_ava').mention}! Panel ini bakal selalu di bawah!",ephemeral=True)
 @bot.tree.command(name="cek-ava",description="Cek avatar Roblox")
 async def cek_ava(inter,username:str):
     await inter.response.defer(ephemeral=True); res=await get_roblox_avatar(username.strip())
     if not res: await inter.followup.send(f"❌ Username `{username}` ga ketemu!",ephemeral=True); return
     e=discord.Embed(title=f"🎮 Avatar Roblox - {res['display_name']}",description=f"🎮 **Username:** `{res['name']}`\n🌟 **Display Name:** `{res['display_name']}`\n🆔 **User ID:** `{res['user_id']}`\n📅 **Akun Dibuat:** `{res['created']}`\n📝 **Bio:** {res['desc']}",color=0xFF00FF); e.set_image(url=res["avatar"]); await inter.followup.send(embed=e,ephemeral=True)
 def settings_main_embed(inter):
-    s=BOT_SETTINGS; e=discord.Embed(title=f"{parse_emoji(s.get('emoji_settings','⚙️'))} SETTING BOT MZKIX • SUPER LENGKAP",description=f"**Kontrol Penuh Dari Discord!**\n\n👋 Welcome: {on_off(s.get('welcome_on'))} | 👋 Goodbye: {on_off(s.get('goodbye_on'))}\n🎫 Ticket: {on_off(s.get('ticket_on'))} | ✅ Verifikasi: {on_off(s.get('verif_on'))}\n🎭 Role: {on_off(s.get('role_on'))} | 🛒 Pricelist: {on_off(s.get('pricelist_on'))}\n🧾 Vouch: {on_off(s.get('vouch_on'))} | ⭐ Testi: {on_off(s.get('testi_on'))}\n👑 Sultan: {on_off(s.get('sultan_on'))} | ✨ Pamer Ava: {on_off(s.get('pamer_ava_on'))}\n🔧 Maintenance: {on_off(s.get('maintenance'))}\n\n🤖 **Nama:** `{s.get('bot_name')}`\n🎮 **Status:** `{s.get('bot_status')}`\n📂 **Pricelist Items:** {len(s.get('pricelist_items',[]))} kategori\n\n**PILIH MENU DI BAWAH:**\n🟢 Fitur | 📝 Teks | 💰 Harga Pricelist | 🖼️ Gambar | 📂 Channel | 🤖 Bot | 🎨 Warna | 🧾 Vouch/Testi | 🔧 Maintenance | 🎛️ Panel Control",color=0x00FF88)
-    e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_main",BANNER_MAIN)); e.set_footer(text="MZKIX • Setting Super Lengkap • Admin Only"); return e
+    s=BOT_SETTINGS; e=discord.Embed(title=f"{parse_emoji(s.get('emoji_settings','⚙️'))} SETTING BOT MZKIX • SUPER LENGKAP",description=f"**Kontrol Penuh Dari Discord!**\n\n👋 Welcome: {on_off(s.get('welcome_on'))} | 👋 Goodbye: {on_off(s.get('goodbye_on'))}\n🎫 Ticket: {on_off(s.get('ticket_on'))} | ✅ Verifikasi: {on_off(s.get('verif_on'))}\n🎭 Role: {on_off(s.get('role_on'))} | 🛒 Pricelist: {on_off(s.get('pricelist_on'))}\n🧾 Vouch: {on_off(s.get('vouch_on'))} | ⭐ Testi: {on_off(s.get('testi_on'))}\n👑 Sultan: {on_off(s.get('sultan_on'))} | ✨ Pamer Ava: {on_off(s.get('pamer_ava_on'))}\n🔧 Maintenance: {on_off(s.get('maintenance'))}\n\n🤖 **Nama:** `{s.get('bot_name')}`\n🎮 **Status:** `{s.get('bot_status')}`\n📂 **Pricelist Items:** {len(s.get('pricelist_items',[]))} kategori\n\n**PILIH MENU DI BAWAH:**\n🟢 Fitur | 📝 Teks | 💰 Harga Pricelist | 🖼️ Gambar | 📂 Channel | 🤖 Bot | 🎨 Warna | 😀 Emoji | 🎛️ Panel Control",color=0x00FF88); e.set_author(name=s.get("bot_name","MZKIX"),icon_url=inter.guild.me.display_avatar.url if inter.guild.me else None); e.set_image(url=s.get("banner_main",BANNER_MAIN)); e.set_footer(text="MZKIX • Setting Super Lengkap • Admin Only"); return e
 class GenericTextModal(discord.ui.Modal):
-    def __init__(self,key,label,title):
-        self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,style=discord.TextStyle.paragraph,max_length=1000); self.add_item(self.input)
+    def __init__(self,key,label,title): self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,style=discord.TextStyle.paragraph,max_length=1000); self.add_item(self.input)
     async def on_submit(self,inter): BOT_SETTINGS[self.key]=self.input.value; save_settings(); await inter.response.send_message(f"✅ `{self.key}` diganti!",ephemeral=True)
 class GenericSingleModal(discord.ui.Modal):
-    def __init__(self,key,label,title):
-        self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,max_length=200); self.add_item(self.input)
+    def __init__(self,key,label,title): self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,max_length=200); self.add_item(self.input)
     async def on_submit(self,inter):
         BOT_SETTINGS[self.key]=self.input.value; save_settings()
         if self.key=="bot_status": await inter.client.change_presence(activity=discord.Game(name=self.input.value))
         await inter.response.send_message(f"✅ `{self.key}` diganti jadi: `{self.input.value}`",ephemeral=True)
 class GenericHargaModal(discord.ui.Modal):
-    def __init__(self,key,label,title):
-        self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,0)),required=True,max_length=20); self.add_item(self.input)
+    def __init__(self,key,label,title): self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,0)),required=True,max_length=20); self.add_item(self.input)
     async def on_submit(self,inter):
         try: BOT_SETTINGS[self.key]=int(self.input.value.replace(".","").replace(",","").replace("Rp","").strip()); save_settings(); await inter.response.send_message(f"✅ Harga `{self.key}` diganti jadi Rp {fmt_rp(BOT_SETTINGS[self.key])}!",ephemeral=True)
         except: await inter.response.send_message("❌ Harus angka! Contoh: 15000",ephemeral=True)
 class GenericChannelModal(discord.ui.Modal):
-    def __init__(self,key,label,title):
-        self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,max_length=30); self.add_item(self.input)
+    def __init__(self,key,label,title): self.key=key; super().__init__(title=title); self.input=discord.ui.TextInput(label=label,default=str(BOT_SETTINGS.get(key,"")),required=True,max_length=30); self.add_item(self.input)
     async def on_submit(self,inter):
         try: BOT_SETTINGS[self.key]=int(self.input.value.strip()); save_settings(); await inter.response.send_message(f"✅ Channel `{self.key}` diganti ke <#{BOT_SETTINGS[self.key]}>!",ephemeral=True)
         except: await inter.response.send_message("❌ ID harus angka!",ephemeral=True)
@@ -423,16 +457,10 @@ class TeksView(discord.ui.View):
     async def t2(self,i,b): await i.response.send_modal(GenericTextModal("welcome_desc","Deskripsi Welcome Baru","Edit Deskripsi Welcome"))
     @discord.ui.button(label="Judul Goodbye",style=discord.ButtonStyle.primary,emoji="👋")
     async def t3(self,i,b): await i.response.send_modal(GenericTextModal("goodbye_title","Judul Goodbye Baru","Edit Judul Goodbye"))
-    @discord.ui.button(label="Deskripsi Goodbye",style=discord.ButtonStyle.primary,emoji="👋")
-    async def t4(self,i,b): await i.response.send_modal(GenericTextModal("goodbye_desc","Deskripsi Goodbye Baru","Edit Deskripsi Goodbye"))
-    @discord.ui.button(label="Judul Verifikasi",style=discord.ButtonStyle.secondary,emoji="✅")
-    async def t5(self,i,b): await i.response.send_modal(GenericTextModal("verif_title","Judul Verifikasi Baru","Edit Verifikasi"))
-    @discord.ui.button(label="Judul Role",style=discord.ButtonStyle.secondary,emoji="🎭")
-    async def t6(self,i,b): await i.response.send_modal(GenericTextModal("role_title","Judul Role Baru","Edit Role"))
     @discord.ui.button(label="Judul Ticket",style=discord.ButtonStyle.success,emoji="🎫")
     async def t7(self,i,b): await i.response.send_modal(GenericTextModal("ticket_title","Judul Ticket Baru","Edit Ticket"))
-    @discord.ui.button(label="Deskripsi Ticket",style=discord.ButtonStyle.success,emoji="🎫")
-    async def t8(self,i,b): await i.response.send_modal(GenericTextModal("ticket_desc","Deskripsi Ticket Baru","Edit Ticket"))
+    @discord.ui.button(label="Judul Cek Ava",style=discord.ButtonStyle.primary,emoji="🎮")
+    async def t9(self,i,b): await i.response.send_modal(GenericTextModal("cek_ava_title","Judul Cek Ava Baru","Edit Cek Ava"))
     @discord.ui.button(label="Balik",style=discord.ButtonStyle.danger,emoji="⬅️")
     async def back(self,i,b): await i.response.edit_message(embed=settings_main_embed(i),view=SettingsMainView())
 class PricelistManageView(discord.ui.View):
@@ -444,7 +472,7 @@ class PricelistManageView(discord.ui.View):
             async def on_submit(self,inn):
                 key=self.key.value.lower().replace(" ","_")
                 if any(c["key"]==key for c in BOT_SETTINGS.get("pricelist_items",[])): await inn.response.send_message("❌ Key udah ada!",ephemeral=True); return
-                BOT_SETTINGS.setdefault("pricelist_items",[]).append({"key":key,"label":self.label.value,"emoji":self.emoji.value or "💎","items":[]}); save_settings(); await inn.response.send_message(f"✅ Kategori `{self.label.value}` ditambahkan! Sekarang tambahin harga nya pake tombol Tambah Harga!",ephemeral=True)
+                BOT_SETTINGS.setdefault("pricelist_items",[]).append({"key":key,"label":self.label.value,"emoji":self.emoji.value or "💎","items":[]}); save_settings(); await inn.response.send_message(f"✅ Kategori `{self.label.value}` ditambahkan!",ephemeral=True)
         await inter.response.send_modal(AddCat())
     @discord.ui.button(label="Tambah Harga Ke Kategori",style=discord.ButtonStyle.primary,emoji="💰")
     async def add_price(self,inter,btn):
@@ -452,7 +480,7 @@ class PricelistManageView(discord.ui.View):
             kat=discord.ui.TextInput(label="Key Kategori (contoh: robux)",placeholder="robux / nitro / plus",required=True,max_length=20); nama=discord.ui.TextInput(label="Nama Harga",placeholder="Contoh: Nitro 1 Bulan",required=True,max_length=50); harga=discord.ui.TextInput(label="Harga (Angka aja)",placeholder="15000",required=True,max_length=15)
             async def on_submit(self,inn):
                 cat=next((c for c in BOT_SETTINGS.get("pricelist_items",[]) if c["key"]==self.kat.value.lower().strip()),None)
-                if not cat: await inn.response.send_message(f"❌ Kategori `{self.kat.value}` ga ketemu! Cek di Lihat Semua Harga!",ephemeral=True); return
+                if not cat: await inn.response.send_message(f"❌ Kategori `{self.kat.value}` ga ketemu!",ephemeral=True); return
                 try: h=int(self.harga.value.replace(".","").replace(",","").replace("Rp","").strip())
                 except: await inn.response.send_message("❌ Harga harus angka!",ephemeral=True); return
                 cat.setdefault("items",[]).append({"name":self.nama.value,"price":h}); save_settings(); await inn.response.send_message(f"✅ Harga `{self.nama.value} - Rp {fmt_rp(h)}` ditambahkan ke `{cat['label']}`!",ephemeral=True)
@@ -479,7 +507,7 @@ class PricelistManageView(discord.ui.View):
                 if not cat: await inn.response.send_message("❌ Kategori ga ketemu!",ephemeral=True); return
                 before=len(cat.get("items",[])); cat["items"]=[x for x in cat.get("items",[]) if x["name"].lower()!=self.nama.value.lower().strip()]
                 if len(cat["items"])==before: await inn.response.send_message("❌ Nama harga ga ketemu!",ephemeral=True); return
-                save_settings(); await inn.response.send_message(f"✅ Harga `{self.nama.value}` dihapus dari `{cat['label']}`!",ephemeral=True)
+                save_settings(); await inn.response.send_message(f"✅ Harga `{self.nama.value}` dihapus!",ephemeral=True)
         await inter.response.send_modal(DelPrice())
     @discord.ui.button(label="Hapus Kategori",style=discord.ButtonStyle.danger,emoji="🗑️")
     async def del_cat(self,inter,btn):
@@ -497,7 +525,6 @@ class PricelistManageView(discord.ui.View):
             txt+=f"**{parse_emoji(c.get('emoji','💎'))} {c['label']}** (`key: {c['key']}`)\n"
             for it in c.get("items",[]): txt+=f"• {it['name']} - Rp {fmt_rp(it['price'])}\n"
             txt+="\n"
-        if not BOT_SETTINGS.get("pricelist_items"): txt+="Belum ada harga!"
         await inter.response.send_message(txt,ephemeral=True)
     @discord.ui.button(label="Balik",style=discord.ButtonStyle.danger,emoji="⬅️")
     async def back(self,inter,btn): await inter.response.edit_message(embed=settings_main_embed(inter),view=SettingsMainView())
@@ -521,12 +548,16 @@ class ChannelView(discord.ui.View):
     async def c3(self,i,b): await i.response.send_modal(GenericChannelModal("ch_pricelist","ID Channel Pricelist Baru","Ganti Channel Pricelist"))
     @discord.ui.button(label="Channel Logs",style=discord.ButtonStyle.secondary,emoji="📋")
     async def c4(self,i,b): await i.response.send_modal(GenericChannelModal("ch_logs","ID Channel Logs Baru","Ganti Channel Logs"))
+    @discord.ui.button(label="Channel Reputation",style=discord.ButtonStyle.success,emoji="⭐")
+    async def c5(self,i,b): await i.response.send_modal(GenericChannelModal("ch_reputation","ID Channel Reputation Baru","Ganti Channel Reputation"))
     @discord.ui.button(label="Channel Vouch",style=discord.ButtonStyle.success,emoji="🧾")
-    async def c5(self,i,b): await i.response.send_modal(GenericChannelModal("ch_vouch","ID Channel Vouch Baru","Ganti Channel Vouch"))
+    async def c6(self,i,b): await i.response.send_modal(GenericChannelModal("ch_vouch","ID Channel Vouch Baru","Ganti Channel Vouch"))
     @discord.ui.button(label="Channel Sultan",style=discord.ButtonStyle.success,emoji="👑")
-    async def c6(self,i,b): await i.response.send_modal(GenericChannelModal("ch_sultan","ID Channel Sultan Baru","Ganti Channel Sultan"))
+    async def c7(self,i,b): await i.response.send_modal(GenericChannelModal("ch_sultan","ID Channel Sultan Baru","Ganti Channel Sultan"))
+    @discord.ui.button(label="Channel Cek Ava",style=discord.ButtonStyle.primary,emoji="🎮")
+    async def c8(self,i,b): await i.response.send_modal(GenericChannelModal("ch_cek_ava","ID Channel Cek Ava Baru","Ganti Channel Cek Ava"))
     @discord.ui.button(label="Channel Pamer Ava",style=discord.ButtonStyle.success,emoji="✨")
-    async def c7(self,i,b): await i.response.send_modal(GenericChannelModal("ch_pamer_ava","ID Channel Pamer Ava Baru","Ganti Channel Pamer Ava"))
+    async def c9(self,i,b): await i.response.send_modal(GenericChannelModal("ch_pamer_ava","ID Channel Pamer Ava Baru","Ganti Channel Pamer Ava"))
     @discord.ui.button(label="Balik",style=discord.ButtonStyle.danger,emoji="⬅️")
     async def back(self,i,b): await i.response.edit_message(embed=settings_main_embed(i),view=SettingsMainView())
 class BotView(discord.ui.View):
@@ -564,7 +595,7 @@ class EmojiView(discord.ui.View):
             async def on_submit(self,inn):
                 for k,v in [("emoji_welcome",self.welcome.value),("emoji_verif",self.verif.value),("emoji_role",self.role.value),("emoji_pricelist",self.pricelist.value),("emoji_ticket",self.ticket.value)]:
                     if v: BOT_SETTINGS[k]=v
-                save_settings(); await inn.response.send_message("✅ Emoji semua panel diganti! Ga error walau pake emoji nitro! Ketik `/setup-ticket` dll buat liat hasil nya!",ephemeral=True)
+                save_settings(); await inn.response.send_message("✅ Emoji semua panel diganti! Ga error walau pake emoji nitro!",ephemeral=True)
         await inter.response.send_modal(EmojiPanelModal())
     @discord.ui.button(label="Emoji Tombol Ticket",style=discord.ButtonStyle.primary,emoji="🎫")
     async def e2(self,inter,btn):
@@ -575,15 +606,6 @@ class EmojiView(discord.ui.View):
                     if v: BOT_SETTINGS[k]=v
                 save_settings(); await inn.response.send_message("✅ Emoji tombol ticket diganti! Aman pake emoji nitro!",ephemeral=True)
         await inter.response.send_modal(EmojiTicketModal())
-    @discord.ui.button(label="Emoji Lainnya (Sultan/Vouch/Pamer)",style=discord.ButtonStyle.primary,emoji="👑")
-    async def e3(self,inter,btn):
-        class EmojiLainModal(discord.ui.Modal,title="Ganti Emoji Lainnya - Bisa Nitro"):
-            sultan=discord.ui.TextInput(label="Emoji Sultan",default=str(BOT_SETTINGS.get("emoji_sultan","👑")),required=False,max_length=100); vouch=discord.ui.TextInput(label="Emoji Vouch",default=str(BOT_SETTINGS.get("emoji_vouch","🧾")),required=False,max_length=100); pamer=discord.ui.TextInput(label="Emoji Pamer Ava",default=str(BOT_SETTINGS.get("emoji_pamer_ava","✨")),required=False,max_length=100); pamer_btn=discord.ui.TextInput(label="Emoji Tombol Pamer",default=str(BOT_SETTINGS.get("emoji_pamer_btn","✨")),required=False,max_length=100); verif_btn=discord.ui.TextInput(label="Emoji Tombol Verif",default=str(BOT_SETTINGS.get("emoji_verif_btn","✅")),required=False,max_length=100)
-            async def on_submit(self,inn):
-                for k,v in [("emoji_sultan",self.sultan.value),("emoji_vouch",self.vouch.value),("emoji_pamer_ava",self.pamer.value),("emoji_pamer_btn",self.pamer_btn.value),("emoji_verif_btn",self.verif_btn.value)]:
-                    if v: BOT_SETTINGS[k]=v
-                save_settings(); await inn.response.send_message("✅ Emoji lainnya diganti!",ephemeral=True)
-        await inter.response.send_modal(EmojiLainModal())
     @discord.ui.button(label="Emoji Kategori Pricelist",style=discord.ButtonStyle.success,emoji="🛒")
     async def e4(self,inter,btn):
         class EmojiPriceModal(discord.ui.Modal,title="Ganti Emoji Kategori Pricelist - Bisa Nitro"):
@@ -591,33 +613,31 @@ class EmojiView(discord.ui.View):
             async def on_submit(self,inn):
                 cat=next((c for c in BOT_SETTINGS.get("pricelist_items",[]) if c["key"]==self.kat.value.lower().strip()),None)
                 if not cat: await inn.response.send_message("❌ Kategori ga ketemu!",ephemeral=True); return
-                cat["emoji"]=self.emoji.value; save_settings(); await inn.response.send_message(f"✅ Emoji kategori `{cat['label']}` diganti jadi {self.emoji.value}! Aman, ga error!",ephemeral=True)
+                cat["emoji"]=self.emoji.value; save_settings(); await inn.response.send_message(f"✅ Emoji kategori `{cat['label']}` diganti!",ephemeral=True)
         await inter.response.send_modal(EmojiPriceModal())
     @discord.ui.button(label="Balik",style=discord.ButtonStyle.danger,emoji="⬅️")
     async def back(self,i,b): await i.response.edit_message(embed=settings_main_embed(i),view=SettingsMainView())
 class PanelControlView(discord.ui.View):
     def __init__(self): super().__init__(timeout=None)
-    @discord.ui.button(label="Edit Panel (Judul + Deskripsi + Emoji + Warna + Banner)",style=discord.ButtonStyle.primary,emoji="✏️")
+    @discord.ui.button(label="Edit Panel (Judul + Deskripsi + Emoji + Warna)",style=discord.ButtonStyle.primary,emoji="✏️")
     async def edit_panel(self,inter,btn):
         class EditPanelModal(discord.ui.Modal,title="Edit Panel - Super Lengkap"):
             panel=discord.ui.TextInput(label="Nama Panel (welcome/ticket/pricelist/vouch/sultan)",placeholder="ticket",required=True,max_length=20); judul=discord.ui.TextInput(label="Judul Baru",placeholder="OPEN TICKET • MZKIX",required=False,max_length=100); desc=discord.ui.TextInput(label="Deskripsi Baru",placeholder="Klik Buka Ticket di bawah!",required=False,style=discord.TextStyle.paragraph,max_length=1000); emoji=discord.ui.TextInput(label="Emoji Panel (Bisa Nitro <:nama:id>)",placeholder="<:ticket:123456> atau 🎫",required=False,max_length=100); warna=discord.ui.TextInput(label="Warna Hex (0xFFD700)",placeholder="0xFFD700",required=False,max_length=20)
             async def on_submit(self,inn):
                 key=self.panel.value.lower().strip()
-                if key not in BOT_SETTINGS.get("panel_titles",{}): await inn.response.send_message(f"❌ Panel `{key}` ga ada! Pilih: welcome, goodbye, verifikasi, role, pricelist, ticket, logs, sultan, reputation, vouch, pamer_ava, settings",ephemeral=True); return
+                if key not in BOT_SETTINGS.get("panel_titles",{}): await inn.response.send_message(f"❌ Panel `{key}` ga ada!",ephemeral=True); return
                 if self.judul.value: BOT_SETTINGS["panel_titles"][key]=self.judul.value
                 if self.desc.value: BOT_SETTINGS["panel_descs"][key]=self.desc.value
                 if self.emoji.value: BOT_SETTINGS[f"emoji_{key}"]=self.emoji.value
-                if self.warna.value:
-                    try: BOT_SETTINGS["bot_color"]=self.warna.value
-                    except: pass
-                save_settings(); await inn.response.send_message(f"✅ Panel `{key}` berhasil di-update!\nJudul: {BOT_SETTINGS['panel_titles'][key]}\nEmoji: {BOT_SETTINGS.get(f'emoji_{key}','-')}\n\nKetik `/setup-ticket` / `/kirim-pricelist` lagi buat liat hasil nya!",ephemeral=True)
+                if self.warna.value: BOT_SETTINGS["bot_color"]=self.warna.value
+                save_settings(); await inn.response.send_message(f"✅ Panel `{key}` berhasil di-update!",ephemeral=True)
         await inter.response.send_modal(EditPanelModal())
     @discord.ui.button(label="Ganti Channel Panel",style=discord.ButtonStyle.secondary,emoji="🔄")
     async def ganti_ch(self,inter,btn):
         class GantiChModal(discord.ui.Modal,title="Ganti Channel Panel"):
             panel=discord.ui.TextInput(label="Nama Panel (welcome/ticket/vouch)",placeholder="vouch",required=True); ch_id=discord.ui.TextInput(label="ID Channel Baru",placeholder="1576401040511737866",required=True)
             async def on_submit(self,inn):
-                key=self.panel.value.lower().strip(); mp={"welcome":"ch_welcome","goodbye":"ch_goodbye","verifikasi":"ch_verifikasi","role":"ch_role","pricelist":"ch_pricelist","ticket":"ch_ticket","logs":"ch_logs","sultan":"ch_sultan","reputation":"ch_reputation","vouch":"ch_vouch","pamer_ava":"ch_pamer_ava","settings":"ch_settings"}
+                key=self.panel.value.lower().strip(); mp={"welcome":"ch_welcome","goodbye":"ch_goodbye","verifikasi":"ch_verifikasi","role":"ch_role","pricelist":"ch_pricelist","ticket":"ch_ticket","logs":"ch_logs","sultan":"ch_sultan","reputation":"ch_reputation","vouch":"ch_vouch","pamer_ava":"ch_pamer_ava","cek_ava":"ch_cek_ava","settings":"ch_settings"}
                 if key not in mp: await inn.response.send_message("❌ Panel ga ada!",ephemeral=True); return
                 try: BOT_SETTINGS[mp[key]]=int(self.ch_id.value.strip())
                 except: await inn.response.send_message("❌ ID harus angka!",ephemeral=True); return
@@ -627,8 +647,7 @@ class PanelControlView(discord.ui.View):
     async def lihat(self,inter,btn):
         txt="**📋 Daftar Panel MZKIX:**\n\n"
         for k in BOT_SETTINGS.get("panel_titles",{}):
-            mp={"welcome":"ch_welcome","goodbye":"ch_goodbye","verifikasi":"ch_verifikasi","role":"ch_role","pricelist":"ch_pricelist","ticket":"ch_ticket","logs":"ch_logs","sultan":"ch_sultan","reputation":"ch_reputation","vouch":"ch_vouch","pamer_ava":"ch_pamer_ava","settings":"ch_settings"}
-            ch=inter.guild.get_channel(BOT_SETTINGS.get(mp.get(k,""),0)); txt+=f"• {parse_emoji(BOT_SETTINGS.get(f'emoji_{k}','📌'))} **{BOT_SETTINGS['panel_titles'][k]}** -> {ch.mention if ch else 'Ga ketemu'}\n"
+            mp={"welcome":"ch_welcome","goodbye":"ch_goodbye","verifikasi":"ch_verifikasi","role":"ch_role","pricelist":"ch_pricelist","ticket":"ch_ticket","logs":"ch_logs","sultan":"ch_sultan","reputation":"ch_reputation","vouch":"ch_vouch","pamer_ava":"ch_pamer_ava","cek_ava":"ch_cek_ava","settings":"ch_settings"}; ch=inter.guild.get_channel(BOT_SETTINGS.get(mp.get(k,""),0)); txt+=f"• {parse_emoji(BOT_SETTINGS.get(f'emoji_{k}','📌'))} **{BOT_SETTINGS['panel_titles'][k]}** -> {ch.mention if ch else 'Ga ketemu'}\n"
         await inter.response.send_message(txt,ephemeral=True)
     @discord.ui.button(label="Balik Ke Settings",style=discord.ButtonStyle.danger,emoji="⬅️")
     async def back(self,inter,btn): await inter.response.edit_message(embed=settings_main_embed(inter),view=SettingsMainView())
@@ -637,9 +656,9 @@ class SettingsMainView(discord.ui.View):
     @discord.ui.button(label="Fitur ON/OFF",style=discord.ButtonStyle.primary,emoji="🟢")
     async def m1(self,i,b): e=discord.Embed(title="🟢 SETTING FITUR ON/OFF",description="Klik tombol di bawah untuk ON/OFF fitur!",color=0x00FF88); await i.response.edit_message(embed=e,view=FiturView())
     @discord.ui.button(label="Edit Teks",style=discord.ButtonStyle.primary,emoji="📝")
-    async def m2(self,i,b): e=discord.Embed(title="📝 EDIT TEKS",description="Ganti semua teks Welcome, Goodbye, Ticket, Verifikasi, Pamer Ava dari sini!",color=0x00AAFF); await i.response.edit_message(embed=e,view=TeksView())
+    async def m2(self,i,b): e=discord.Embed(title="📝 EDIT TEKS",description="Ganti semua teks dari sini!",color=0x00AAFF); await i.response.edit_message(embed=e,view=TeksView())
     @discord.ui.button(label="Harga Pricelist (Tambah/Edit/Hapus)",style=discord.ButtonStyle.primary,emoji="💰")
-    async def m3(self,i,b): e=discord.Embed(title="💰 HARGA PRICELIST - FULL KONTROL",description="Tambah kategori baru, tambah harga baru, edit harga, hapus harga, hapus kategori, semua dari sini! Pricelist auto ke-update!",color=0xFFD700); await i.response.edit_message(embed=e,view=PricelistManageView())
+    async def m3(self,i,b): e=discord.Embed(title="💰 HARGA PRICELIST - FULL KONTROL",description="Tambah kategori baru, tambah harga baru, edit harga, hapus harga, hapus kategori, semua dari sini!",color=0xFFD700); await i.response.edit_message(embed=e,view=PricelistManageView())
     @discord.ui.button(label="Edit Gambar",style=discord.ButtonStyle.secondary,emoji="🖼️")
     async def m4(self,i,b): e=discord.Embed(title="🖼️ EDIT GAMBAR & QRIS",description="Ganti Banner, QRIS dari sini!",color=0xFF00FF); await i.response.edit_message(embed=e,view=GambarView())
     @discord.ui.button(label="Edit Channel",style=discord.ButtonStyle.secondary,emoji="📂")
@@ -649,9 +668,9 @@ class SettingsMainView(discord.ui.View):
     @discord.ui.button(label="Edit Warna Semua",style=discord.ButtonStyle.secondary,emoji="🎨")
     async def m7(self,i,b): e=discord.Embed(title="🎨 EDIT WARNA SEMUA PANEL",description="Ganti warna embed semua panel dari sini!",color=0xFF00FF); await i.response.edit_message(embed=e,view=WarnaView())
     @discord.ui.button(label="Edit Emoji Semua (Bisa Nitro)",style=discord.ButtonStyle.secondary,emoji="😀")
-    async def m_emoji(self,i,b): e=discord.Embed(title="😀 EDIT EMOJI SEMUA - BISA NITRO",description="Ganti emoji semua panel & tombol, bisa pake emoji nitro `<:nama:id>` atau `<a:nama:id>`, ga error, ga gagal!",color=0xFF00FF); await i.response.edit_message(embed=e,view=EmojiView())
+    async def m_emoji(self,i,b): e=discord.Embed(title="😀 EDIT EMOJI SEMUA - BISA NITRO",description="Ganti emoji semua panel & tombol, bisa pake emoji nitro `<:nama:id>` atau `<a:nama:id>`, ga error!",color=0xFF00FF); await i.response.edit_message(embed=e,view=EmojiView())
     @discord.ui.button(label="Panel Control Super Lengkap",style=discord.ButtonStyle.primary,emoji="🎛️")
-    async def m_panel(self,i,b): e=discord.Embed(title="🎛️ PANEL CONTROL SUPER LENGKAP",description="Edit panel: Judul + Deskripsi + Emoji (Nitro) + Warna + Banner + Channel, semua dari sini! Yang ga ada di sini pun bisa diedit!",color=0xFFD700); await i.response.edit_message(embed=e,view=PanelControlView())
+    async def m_panel(self,i,b): e=discord.Embed(title="🎛️ PANEL CONTROL SUPER LENGKAP",description="Edit panel: Judul + Deskripsi + Emoji (Nitro) + Warna + Channel, semua dari sini!",color=0xFFD700); await i.response.edit_message(embed=e,view=PanelControlView())
     @discord.ui.button(label="Edit Maintenance",style=discord.ButtonStyle.danger,emoji="🔧")
     async def m_maint(self,i,b): await i.response.send_modal(GenericTextModal("maintenance_msg","Pesan Maintenance Baru","Edit Maintenance Msg"))
     @discord.ui.button(label="Maintenance ON/OFF",style=discord.ButtonStyle.danger,emoji="🔧")
@@ -688,7 +707,7 @@ async def userinfo(inter,member:discord.Member=None):
     m=member or inter.user; e=mzkix_embed(f"👤 INFO {m.display_name}",f"**Username:** {m.name}\n**Display:** {m.display_name}\n**ID:** {m.id}\n**Join:** {m.joined_at.strftime('%d/%m/%Y %H:%M') if m.joined_at else '-'}\n**Akun Dibuat:** {m.created_at.strftime('%d/%m/%Y')}",color=0xFFD700); e.set_thumbnail(url=m.display_avatar.url); await inter.response.send_message(embed=e,ephemeral=True)
 @bot.tree.command(name="help-mzkix",description="Lihat semua command")
 async def help_mzkix(inter):
-    e=mzkix_embed("📖 HELP MZKIX • SEMUA COMMAND","**🛒 SETUP (Admin):**\n`/setup-ticket` `/kirim-pricelist` `/setup-top-sultan` `/setup-settings` `/kirim-control-panel` `/panel` `/setup-pamer-ava` `/setup-verifikasi` `/setup-role`\n\n**🎮 MEMBER:**\n`/cek-ava` `/vouch-buyer` `/top-sultan` `/ping` `/serverinfo` `/userinfo`\n\n**⭐ ADMIN:**\n`/testi` `/vouch` `/test-welcome` `/test-goodbye`\n\n**⚙️ SETTING:**\n`/settings` - Panel Setting\n`/panel` - Panel Control",color=0x00FF88); await inter.response.send_message(embed=e,ephemeral=True)
+    e=mzkix_embed("📖 HELP MZKIX • SEMUA COMMAND","**🛒 SETUP (Admin):**\n`/setup-ticket` `/kirim-pricelist` `/setup-top-sultan` `/setup-settings` `/kirim-control-panel` `/panel` `/setup-pamer-ava` `/setup-cek-ava` `/setup-verifikasi` `/setup-role`\n\n**🎮 MEMBER:**\n`/cek-ava` `/vouch-buyer` `/top-sultan` `/ping` `/serverinfo` `/userinfo`\n\n**⭐ ADMIN:**\n`/testi` `/vouch` `/sultan-add` `/test-welcome` `/test-goodbye`\n\n**⚙️ SETTING:**\n`/settings` - Panel Setting\n`/panel` - Panel Control",color=0x00FF88); await inter.response.send_message(embed=e,ephemeral=True)
 @bot.tree.command(name="test-welcome",description="Test Welcome (Admin)")
 async def test_welcome(inter):
     if not inter.user.guild_permissions.administrator: await inter.response.send_message("Bukan admin!",ephemeral=True); return
